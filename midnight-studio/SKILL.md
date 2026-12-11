@@ -38,7 +38,8 @@ Detailed notes per topic are in `references/` (synced from Claude's memory). Rea
 
 ## 2. Glass Clean, hook + body batch (the current standard workflow)
 1. **Join hook + Fala** → `auraly-min/prep_hb.sh` makes `src/r<n>_<avatar>.mp4` (30 fps, 1080×1920, 48 k) + 16 k wav + Parakeet transcript (`npx hyperframes@0.9.67 transcribe`, run FROM `auraly-min/src`).
-2. **Read every transcript** (dump with timestamps). Find glitches → edits.json per slug. ASR caption errors → config `fix` (word map) or `retext` (by time).
+2. **Check short clips first:** transcribe any short clip that is meant to be a hook. If its words don't open the body's script (e.g. it is the CTA ending of another script), ask before joining it.
+   **Read every transcript** (dump with timestamps). Find glitches → edits.json per slug. ASR caption errors → config `fix` (word map) or `retext` (by time).
 3. **Config per script** (`auraly-min/scripts/mk_hb.mjs` → `hb_r<n>.json`, template `_TEMPLATE-glass-clean.json` / `laura.json`): `hook` (silent b-roll length), `headDur`, `head`, `music`, `fix`, `accent` words, `pops` each tied to a spoken phrase (`at`, `end`/`dur`, `pos` tl|tr|top|ml|bot|cta).
    Pop types: chip, card, question, day, list (`strike`, `check`), stats (count-up, ring), pattern, circle, cta, **letters** (initials grid), **comment** (types the word spoken after `at`), **stories** (profile pic + IG ring + arrow to the real profile pic, holds to the end).
    **Colour tones** (`"tones": true`, per-pop `tone`: gold = abundance/blessings, green = money/good news, red = warnings/dates/scarcity, pink = love, none) tint the glass + accent caption words by meaning.

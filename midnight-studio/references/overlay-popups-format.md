@@ -96,3 +96,33 @@ It was built as `auraly-lineart/tools/overlay.mjs <video> <Name> <slug> <script.
 - Naming: "in seven minutes" is not a date. "December 2nd" and "tomorrow at 11 a.m." are, so those get (data).
 
 **Verdict (2026-11-24): the user LOVED it** ("PERFEITO! DIVINO… cortes, popups, incrível qualidade"). This is now a proven format for multi-shot UGC ads: reuse overlay.mjs as is. Related: [[minimal-headline-format]], [[no-breaths-hard-cuts]], [[instagram-reels-ui-layout]].
+
+## Updates 2026-12-02 → 2026-12-11
+
+**Mid-video stories CTA (2026-12-02):** when the avatar says nothing about it, add `{type:"stories", at:<phrase ~20–30 s>, dur:5, title:"Check my *stories*"}`. The final stories pop stays as usual. The anchor phrase must differ from an earlier pop's `at`, or the pop is skipped.
+
+**Generator defects (2026-12-02):**
+- If the avatar says the wrong CTA, don't regenerate. Retext the caption words and the final stories sub instead.
+- If text is burned into the source (e.g. "COMMENT 222"), retext those caption words to "" so the captions don't stack on it.
+
+**Re-renders:** a re-render delivers "<Name> 2.mp4" beside the old file and never overwrites it. Replace the old one by hand.
+
+**Angel numbers (2026-12-09):** "fixed but alternating" numbers (111, 222, 888, 11:11…) come from config `numer`, one every ~7 raw s, and `numTop` sets their height.
+- Keep them on the right when a prop sits low or on the left.
+- End them where the final stories pop starts (an empty entry), so they don't sit on the CTA.
+
+**Pop position (2026-12-10):** pops near the top edge get covered by the Instagram UI. Use config `popTop: 300, popSide: 110, popCenter: true` to put them lower and centred. The defaults are unchanged for old configs.
+
+**Headline "It works so fast, / *it's scary…*" (2026-12-10/11):** a popular line in the niche. It was tested first on one batch and became the default test headline on the next. Spanish: "Funciona tan rápido / *que da miedo…*". The verdict is pending.
+
+**Clean CTA (2026-12-11):** the stories pop felt "dragged". With config `ctaClean: true` (opt-in) it becomes a compact pill:
+- as wide as its text (fit-content) and centred;
+- a 128 px profile pic and a 46/30 px title/sub;
+- no shine sweep and no breathing scale;
+- the hand taps every 3 s instead of 1.5 s, and the arrow bob is slower (0.8 s).
+
+Use it with `pos:"top", noArrow:true` when the avatar holds a prop low (e.g. a candle bowl). The verdict is pending.
+
+**Lesson, short clips (2026-12-11):** a batch arrived with 10 s generator clips named `media-generation-<avatar>-<label>-take-0-<uuid>`. These are Google Flow downloads, and the label comes from the prompt. The "closed" clips were the END (CTA) of another script, not hooks. Joining them as hooks gave incoherent openers that had to be rolled back.
+- Transcribe every short clip before joining it.
+- If its words do not open the body's script, ask before joining.
