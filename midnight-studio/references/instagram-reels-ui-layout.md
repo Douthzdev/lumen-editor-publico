@@ -2,7 +2,10 @@
 name: instagram-reels-ui-layout
 description: "Where Instagram's Reels UI sits (like/comment/share rail, profile pic, caption, nav) — use to aim on-screen clicks/arrows/CTAs in future edits"
 metadata:
+  node_type: memory
   type: reference
+  originSessionId: 3660d89e-f237-40e2-a11f-0ce1abe6076f
+  modified: 2026-11-24T02:15:56.895Z
 ---
 
 The user sent an iPhone screenshot of a Reel (2026-11-23) as the reference for **where to place tap/click animations and arrows** pointing at Instagram's own buttons. This is reference only and was not tied to a job. Use it whenever a CTA says "tap my profile picture", "send it", "comment", "save" and so on.

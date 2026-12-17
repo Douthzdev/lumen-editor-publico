@@ -2,7 +2,10 @@
 name: thread-particle-format
 description: "Edit option \"Fio de partículas\" (faceless, from the 'Manifest using your tongue' ref) — tools/thread.mjs; first test MD 18, awaiting verdict"
 metadata:
+  node_type: memory
   type: project
+  originSessionId: 06929af7-f385-4ab8-a68c-1052b70e9a30
+  modified: 2026-11-22T21:12:35.574Z
 ---
 
 2026-11-22: user had me break down a faceless reference (`Midnight-Studio/ref-tongue/DECUPAGEM.md`) and test it with the copy "In a few days… comment 222".

@@ -2,7 +2,10 @@
 name: moon-ritual-lineart-format
 description: "Reference broken down 2026-11-23 (Beaver Supermoon 'I'm done carrying'): faceless glowing dotted line-art, 1-line pill-highlight captions, hidden-phrase blanks at top; breakdown in ref-saveclip/DECUPAGEM.md; built as tools/ritual.mjs (MD 19)"
 metadata:
+  node_type: memory
   type: project
+  originSessionId: 1cb835da-3077-4d6f-a595-67ef7ea3ace7
+  modified: 2026-11-23T16:56:50.350Z
 ---
 
 User asked to break down "exatamente esse meio de edição" of a faceless moon-ritual Reel. Breakdown: `<STUDIO>/ref-saveclip/DECUPAGEM.md` (+ sheet1/2.png, detail.png).

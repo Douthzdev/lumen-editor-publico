@@ -2,7 +2,10 @@
 name: viral-motion-format
 description: "Viral motion-design talking-head edit (glass pop-up cards, glowing gradient numbers, split screen) built by tools/viral.mjs — test started 2026-11-19"
 metadata:
+  node_type: memory
   type: project
+  originSessionId: 474ec1f9-216b-439c-b5ed-8dd68f4c7a2b
+  modified: 2026-11-20T02:26:37.533Z
 ---
 
 User asked (2026-11-19) for a "viral, hyped Claude/HyperFrames" style test: motion design with colorful glowing numbers, pop-ups, split screen, "more realistic/worked" than line art. Built `node <STUDIO>/auraly-lineart/tools/viral.mjs <hook> <body>` (first test: selena hook + marva body → <STUDIO>/auraly-viral-selena-marva-final.mp4, preview in auraly-viral/).

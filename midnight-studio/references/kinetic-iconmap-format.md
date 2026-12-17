@@ -2,7 +2,10 @@
 name: kinetic-iconmap-format
 description: "Edit OPTION \"Tipografia cinética + ícone-mapa\" (from the 'triple hook' reference, 2026-11-23): word-by-word sized/colored type IS the art, thin white line icons, one neon accent, a central icon that tracks the steps; breakdown in ref-saveclip2/DECUPAGEM.md; not built yet"
 metadata:
+  node_type: memory
   type: project
+  originSessionId: f27a5dbd-4947-4230-9f38-da10d7c5300a
+  modified: 2026-11-24T00:05:18.664Z
 ---
 
 On 2026-11-23 the user asked to break down a reference Reel ("The triple hook") and add it to the base of style options, extracting its essence so it can be applied to other videos and copies. Breakdown: `<STUDIO>/ref-saveclip2/DECUPAGEM.md` (+ sheet1/2.png, detail.png, transcript).

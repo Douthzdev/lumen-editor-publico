@@ -5,12 +5,12 @@ description: The Midnight / Auraly creative process for Instagram & Facebook Ree
 
 # Midnight Studio — how we make the videos
 
-Everything lives in `<STUDIO>` (your local studio folder; never commit secrets, keys or media).
-Inputs arrive in `<WORK_DIR>\VIDEOS PARA EDITAR`. The user writes in Portuguese; on-screen copy is English (the audio's language).
+Everything lives in `<STUDIO>` (your local studio folder; the editing scripts are in this repo's `studio/` — never commit secrets, keys or media).
+Inputs arrive in `<WORK_DIR>\VIDEOS PARA EDITAR`. The user writes in Portuguese; on-screen copy is in the audio's language (Spanish since 2026-12-14).
 
 Detailed notes per topic are in `references/` (synced from Claude's memory). Read the one for the format you use.
 
-**Skills to load first:** `references/required-skills.md` — always `hyperframes`, `hyperframes-core`, `hyperframes-cli`, `earshot` (+ `hyperframes-animation` for motion changes). Copies of every needed skill are in `deps/` at the repo root.
+**Skills to load first:** `references/required-skills.md` — always `hyperframes`, `hyperframes-core`, `hyperframes-cli`, `earshot` (+ `hyperframes-animation` for motion changes). Copies of every needed skill are in `skill/deps/`.
 
 ## 0. Ground rules (always)
 - **Nothing on C:.** Tools, caches, temp → `<TOOLS>` / `<CLAUDE_HOME>\temp`. FFmpeg `<TOOLS>\ffmpeg\bin` (prepend to PATH). Set `HYPERFRAMES_EXTRACT_CACHE_DIR=TMPDIR=TEMP=TMP=<TOOLS>/hf-frames` for renders. → `references/hyperframes-setup-on-m-drive.md`
@@ -38,8 +38,7 @@ Detailed notes per topic are in `references/` (synced from Claude's memory). Rea
 
 ## 2. Glass Clean, hook + body batch (the current standard workflow)
 1. **Join hook + Fala** → `auraly-min/prep_hb.sh` makes `src/r<n>_<avatar>.mp4` (30 fps, 1080×1920, 48 k) + 16 k wav + Parakeet transcript (`npx hyperframes@0.9.67 transcribe`, run FROM `auraly-min/src`).
-2. **Check short clips first:** transcribe any short clip that is meant to be a hook. If its words don't open the body's script (e.g. it is the CTA ending of another script), ask before joining it.
-   **Read every transcript** (dump with timestamps). Find glitches → edits.json per slug. ASR caption errors → config `fix` (word map) or `retext` (by time).
+2. **Read every transcript** (dump with timestamps). Find glitches → edits.json per slug. ASR caption errors → config `fix` (word map) or `retext` (by time).
 3. **Config per script** (`auraly-min/scripts/mk_hb.mjs` → `hb_r<n>.json`, template `_TEMPLATE-glass-clean.json` / `laura.json`): `hook` (silent b-roll length), `headDur`, `head`, `music`, `fix`, `accent` words, `pops` each tied to a spoken phrase (`at`, `end`/`dur`, `pos` tl|tr|top|ml|bot|cta).
    Pop types: chip, card, question, day, list (`strike`, `check`), stats (count-up, ring), pattern, circle, cta, **letters** (initials grid), **comment** (types the word spoken after `at`), **stories** (profile pic + IG ring + arrow to the real profile pic, holds to the end).
    **Colour tones** (`"tones": true`, per-pop `tone`: gold = abundance/blessings, green = money/good news, red = warnings/dates/scarcity, pink = love, none) tint the glass + accent caption words by meaning.
@@ -60,11 +59,14 @@ Detailed notes per topic are in `references/` (synced from Claude's memory). Rea
 
 ## 4. Naming & delivery
 - Avatar edits → `<WORK_DIR>\VIDEOS EDITADOS\<Avatar>.mp4`, `<Avatar> 2.mp4`… (number = script order R01, R02…). Unknown avatar → `？.mp4`.
-- **If the video mentions a date or a time-limited window** (e.g. "Nov 25/26", "before Friday"), add ` (data)` to the name: `Marva 2 (data).mp4`.
+- **If the copy names an exact date**, add it to the name: `Marva 2 (data 23-11).mp4`; several days → `(data 17 a 19-12)`. No suffix for vague windows ("tonight", "this week").
 - Faceless line-art only → `<WORK_DIR>\Midnight Videos\MD <n>.mp4` via `tools/deliver.mjs` (ledger `md-ledger.json`).
 - After delivery delete heavy intermediates, keep the light project. → `references/video-cleanup-after-render.md`, `references/midnight-folder-and-md-naming.md`
 
 ## 5. Other recurring jobs
-- Hook recreation prompts from a reference Reel (A first frame / B Flow animation / C talking frame per avatar) → `references/hook-recreation-workflow.md`.
+- Hook recreation prompts from a reference Reel (A first frame / B Flow animation / C talking frame per avatar) → `references/hook-recreation-workflow.md`, avatars in `references/avatar-roster.md`.
 - Feedback prompts for the video generator (MUSE): structured list of what went wrong (glitches, repeats, stage directions read aloud, pauses) + generic quality rules.
+- Funnel brief and CTA rules → `references/auraly-video-edit-playbook.md`.
 
+## 6. Keeping this skill current
+After any new format, user feedback, or tool change: update the memory note, then copy it into `references/`. Edit this SKILL.md directly when the workflow itself changes.

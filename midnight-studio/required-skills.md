@@ -1,6 +1,6 @@
 # Skills these edits need
 
-Load them with the Skill tool **before** the step that needs them. They are installed in `~/.claude/skills/`. Copies are in `deps/` at the repo root; copy `deps/*` into `~/.claude/skills/` along with `midnight-studio`.
+Load them with the Skill tool **before** the step that needs them. They are installed in `~/.claude/skills/`. A copy lives in this repo at `deps/<name>/`. On a new machine, copy `deps/*` into `~/.claude/skills/` along with `midnight-studio`.
 
 ## Always: every edit (HyperFrames is our renderer)
 | Skill | Load it when | What we use from it |

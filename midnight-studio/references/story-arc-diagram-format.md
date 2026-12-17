@@ -2,7 +2,10 @@
 name: story-arc-diagram-format
 description: "Edit option \"Diagrama neon (story arc)\" — top neon chart that draws with the speech + face in rounded card bottom; breakdown in ref-storyarc/DECUPAGEM.md; not built yet"
 metadata:
+  node_type: memory
   type: project
+  originSessionId: 06929af7-f385-4ab8-a68c-1052b70e9a30
+  modified: 2026-11-22T05:49:39.645Z
 ---
 
 2026-11-22: user had me break down a reference reel (story-arc explainer) and asked to keep it as an **edit option we offer** — no test video yet. Always list it with the other options (viral puro, split, clean, line-art) when the user asks for "nossas opções de edição".

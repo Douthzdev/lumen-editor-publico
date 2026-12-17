@@ -95,34 +95,27 @@ It was built as `auraly-lineart/tools/overlay.mjs <video> <Name> <slug> <script.
 - `"wide": true` gives a 16:9 source (1280×720) a 1920×1080 render. Overlays are laid out on a 1536×864 board scaled ×1.25 (`#ov`). Captions are 80/118 px at top 880. The headline is 70/88 px at the top. tl and tr are separate zones. The stories arrow points up-left, since the profile pic sits above a feed post.
 - Naming: "in seven minutes" is not a date. "December 2nd" and "tomorrow at 11 a.m." are, so those get (data).
 
+**Minimal 3-copy batch (2026-12-01, verdict pending; `scripts/mk_q.mjs` → `q1..q3_<avatar>.json`, `prep_q.sh`, `build_q.sh`):**
+- Inputs were "<nn> <Avatar> - FIRST FRAME DE FALA.mp4", "(1)", "(2)" plus one silent "HOOK MUDO.mp4" (720p/24 fps, NO audio track: prep adds anullsrc). Transcribe first to learn which file holds which copy, then match the hook by its b-roll.
+- Naming follows file order: no suffix = 1, (1) = 2, (2) = 3. Date suffix: see [[data-suffix-naming]] (new rule after this batch).
+- New pop options in overlay.mjs: `early: true` (pop may start under the headline, e.g. the letters grid from frame 0), `tile` (letter tile px; 84 fits 16 letters in 2 rows on `bot` above the captions), `step` (light tiles in sequence when the letters are not spoken; avoids matching the word "a").
+- On a non-wide video tl/tr/top share one zone: alternate with `ml` to avoid CLASH. Dark candle-lit talking heads need `pfpCrop` "760:760:160:300" + `pfpAt` 0.1.
+
 **Verdict (2026-11-24): the user LOVED it** ("PERFEITO! DIVINO… cortes, popups, incrível qualidade"). This is now a proven format for multi-shot UGC ads: reuse overlay.mjs as is. Related: [[minimal-headline-format]], [[no-breaths-hard-cuts]], [[instagram-reels-ui-layout]].
 
-## Updates 2026-12-02 → 2026-12-11
+## 2026-12-02 batch (demonstrate-reset, user praised the 12-01 style: "qualidade absurda")
+- Same minimal Glass Clean (still called Glass Clean). Configs `auraly-min/scripts/mk_u.mjs`, `prep_u.sh` (no-hook transcribe), `build_u.sh`.
+- **Mid-video stories CTA** (user request, avatar says nothing): `{type:"stories", at:<phrase ~20–30 s>, dur:5, title:"Check my *stories*"}` — the final stories pop stays as usual. Anchor phrase must differ from an earlier pop's `at` (same phrase -> skipped).
+- **Bugged spoken CTA** ("3 prompts" instead of "3 cards"): don't regenerate; retext the caption words + final stories sub ("your *3 cards* are waiting").
+- **Text burned into the source** (e.g. "COMMENT 222" from the generator): retext "" those words so captions don't stack on it.
+- Re-render of a slug delivers "<Name> 2.mp4" beside the old one (no overwrite): replace the old by hand.
 
-**Mid-video stories CTA (2026-12-02):** when the avatar says nothing about it, add `{type:"stories", at:<phrase ~20–30 s>, dur:5, title:"Check my *stories*"}`. The final stories pop stays as usual. The anchor phrase must differ from an earlier pop's `at`, or the pop is skipped.
+- 2026-12-09: user asked for "fixed but alternating" angel numbers (111, 222, 888, 11:11…). Use S.numer, generated every ~7 raw s by mk_d9.mjs `nums()`; `numTop` sets the height. When a prop sits low or on the left, keep them on the right side. End them where the final Stories pop starts (empty entry), or they sit on the CTA.
 
-**Generator defects (2026-12-02):**
-- If the avatar says the wrong CTA, don't regenerate. Retext the caption words and the final stories sub instead.
-- If text is burned into the source (e.g. "COMMENT 222"), retext those caption words to "" so the captions don't stack on it.
+- 2026-12-09 (magnetic seals batch): the card hook now has GOLD card backs (cardtrack.py only reads purple). Positions were measured by hand → `scripts/cards_<avatar>.json` as `[{t:0,L,R},{t:move,L:null,R:null}]`. `prep_e1.sh` holds the first frame 1.5 s (tpad + adelay) so "Pick one." and the LED 1/2 can be read before the cards move. Hide the spoken "Pick a card" caption (retext ""), or it sits on card 2.
 
-**Re-renders:** a re-render delivers "<Name> 2.mp4" beside the old file and never overwrites it. Replace the old one by hand.
-
-**Angel numbers (2026-12-09):** "fixed but alternating" numbers (111, 222, 888, 11:11…) come from config `numer`, one every ~7 raw s, and `numTop` sets their height.
-- Keep them on the right when a prop sits low or on the left.
-- End them where the final stories pop starts (an empty entry), so they don't sit on the CTA.
-
-**Pop position (2026-12-10):** pops near the top edge get covered by the Instagram UI. Use config `popTop: 300, popSide: 110, popCenter: true` to put them lower and centred. The defaults are unchanged for old configs.
-
-**Headline "It works so fast, / *it's scary…*" (2026-12-10/11):** a popular line in the niche. It was tested first on one batch and became the default test headline on the next. Spanish: "Funciona tan rápido / *que da miedo…*". The verdict is pending.
-
-**Clean CTA (2026-12-11):** the stories pop felt "dragged". With config `ctaClean: true` (opt-in) it becomes a compact pill:
-- as wide as its text (fit-content) and centred;
-- a 128 px profile pic and a 46/30 px title/sub;
-- no shine sweep and no breathing scale;
-- the hand taps every 3 s instead of 1.5 s, and the arrow bob is slower (0.8 s).
-
-Use it with `pos:"top", noArrow:true` when the avatar holds a prop low (e.g. a candle bowl). The verdict is pending.
-
-**Lesson, short clips (2026-12-11):** a batch arrived with 10 s generator clips named `media-generation-<avatar>-<label>-take-0-<uuid>`. These are Google Flow downloads, and the label comes from the prompt. The "closed" clips were the END (CTA) of another script, not hooks. Joining them as hooks gave incoherent openers that had to be rolled back.
-- Transcribe every short clip before joining it.
-- If its words do not open the body's script, ask before joining.
+- **Pop position (user, 2026-12-10):** pops sat too close to the top edge, where Instagram covers them on the phone. Use **lower and centred** from now on: config `popTop: 300, popSide: 110, popCenter: true` in overlay.mjs (defaults unchanged for old configs). Tested on the 2026-12-10 batch 2 (13 videos). The user's verdict is pending.
+- **Headline test (2026-12-10):** "It works so fast, / *it's scary…*", a popular line in the niche that we had never used. It went on the four EN zodiac "33 minutes three seals" videos and, in Spanish ("Funciona tan rápido / *que da miedo…*"), on Ainara's lemon hook. Result pending.
+- **Clean CTA (user, 2026-12-11):** the stories pop felt "arrastado" (dragged). With config `ctaClean: true` (opt-in in overlay.mjs) it becomes a compact pill: it is as wide as its text and centred (fit-content), with a 128 px profile pic, a 46/30 px title/sub and no shine sweep or breathing scale. The hand taps every 3 s instead of 1.5 s, and the arrow bob is slower (0.8 s). Use it with `pos:"top", noArrow:true` when the avatar holds a prop low (a candle bowl). All 2026-12-11 batches used it (`mk_e3.mjs`, `mk_e4.mjs`). The user's verdict is pending.
+- **The headline "It works so fast, it's scary…" is now the default test headline** (2026-12-11, user asked for it on all 10 videos of the batch; ES "Funciona tan rápido / *que da miedo…*").
+- **Wrong 10 s clips (2026-12-11):** generator clips named `media-generation-<avatar>-<label>-take-0-<uuid>` came with the batch. They are Google Flow downloads, and the label comes from the prompt. "closed" clips were the END (CTA) of another script, not hooks. Transcribe every short clip before joining it as a hook. If its words do not open the body's script, ask the user before joining. In that batch they were joined anyway and had to be rolled back.

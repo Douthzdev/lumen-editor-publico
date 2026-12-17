@@ -2,7 +2,10 @@
 name: minimal-headline-format
 description: "Edit option \"Minimal headline\" (split + clean, uncluttered) — tools/minimal.mjs + per-script JSON; first batch 2026-11-22 (12 videos, 3 scripts)"
 metadata:
+  node_type: memory
   type: project
+  originSessionId: 06929af7-f385-4ab8-a68c-1052b70e9a30
+  modified: 2026-11-23T20:08:32.512Z
 ---
 
 2026-11-22: user asked for "algo mais minimalista", catchy headline, a mix of split-panel + clean kinetic, good captions, not cluttered, fluid animations. Built `auraly-lineart/tools/minimal.mjs <video> <Avatar> <slug> <script.json> [--render]` (workspace `Midnight-Studio/auraly-min/`, transcripts in auraly-min/src/t_<slug>, configs in auraly-min/scripts/{zodiac,wish,archangel}.json, jobs.txt).

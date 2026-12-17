@@ -2,7 +2,10 @@
 name: video-cleanup-after-render
 description: "After finishing a video edit, delete previews/tests/intermediates and keep only the final MP4 (plus a light editable project)"
 metadata:
+  node_type: memory
   type: feedback
+  originSessionId: 71e0a4a4-7b6e-4e5f-8e76-56c0ff0d3d16
+  modified: 2026-10-27T22:15:25.939Z
 ---
 
 After a video is concluded, always delete previews, test renders, snapshots, transcripts, work copies and intermediate media; leave the final MP4. User chose to keep the light editable HyperFrames project (index.html, music, scripts — a few MB) but not heavy intermediates like base.mp4.
