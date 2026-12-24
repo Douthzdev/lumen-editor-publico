@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import { list, locate, deliver, delivered } from "./media.mjs";
 
 const G = "<WORK_DIR>", HF = G + "/hyperframes/Midnight-Studio", BASE = HF + "/auraly-split", SRC = BASE + "/src", LINE = HF + "/auraly-lineart";
-const env = { ...process.env, PATH: "<TOOLS>/ffmpeg/bin;" + process.env.PATH };
+const env = { ...process.env, PATH: "<TOOLS>/ffmpeg/bin;" + process.env.PATH, HYPERFRAMES_FFMPEG_PATH: "<TOOLS>/ffmpeg/bin/ffmpeg.exe", HYPERFRAMES_FFPROBE_PATH: "<TOOLS>/ffmpeg/bin/ffprobe.exe" };
 for (const k of ["HYPERFRAMES_EXTRACT_CACHE_DIR", "TMPDIR", "TEMP", "TMP"]) env[k] = "<TOOLS>/hf-frames";
 const run = (cmd, args, cwd = LINE) => {
   const r = spawnSync(cmd, args, { cwd, env, encoding: "utf8", shell: cmd === "npx", maxBuffer: 1 << 26 });

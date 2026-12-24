@@ -15,7 +15,7 @@ const S = JSON.parse(fs.readFileSync(SCRIPT, "utf8"));
 // S.wide: 16:9 source -> 1920x1080; overlays laid out on a 1536x864 board scaled x1.25 so they read on a phone
 const WIDE = !!S.wide, VW = WIDE ? 1920 : 1080, VH = WIDE ? 1080 : 1920, OK = WIDE ? 1.25 : 1, LW = VW / OK, LH = VH / OK;
 const MUSIC = S.music || "<MUSIC_DIR>/MORNING LIGHTT.MP3";
-const env = { ...process.env, PATH: "<TOOLS>/ffmpeg/bin;" + process.env.PATH };
+const env = { ...process.env, PATH: "<TOOLS>/ffmpeg/bin;" + process.env.PATH, HYPERFRAMES_FFMPEG_PATH: "<TOOLS>/ffmpeg/bin/ffmpeg.exe", HYPERFRAMES_FFPROBE_PATH: "<TOOLS>/ffmpeg/bin/ffprobe.exe" };
 for (const k of ["HYPERFRAMES_EXTRACT_CACHE_DIR", "TMPDIR", "TEMP", "TMP"]) env[k] = "<TOOLS>/hf-frames";
 const ff = (args) => { const r = spawnSync("ffmpeg", args, { encoding: "utf8", env }); return (r.stderr || "") + (r.stdout || ""); };
 const ffp = (f) => +spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], { encoding: "utf8", env }).stdout.trim();

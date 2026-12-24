@@ -9,7 +9,7 @@ Load them with the Skill tool **before** the step that needs them. They are inst
 | `hyperframes-core` | before writing or changing composition HTML (overlay.mjs, batch.mjs, build.mjs output) | `class="clip"`, `data-start` / `data-duration` / `data-track-index`, sub-compositions (`compositions/caps.html`), `window.__timelines`, deterministic rules |
 | `hyperframes-cli` | before check / snapshot / render / transcribe | `npx hyperframes@0.9.67 check`, `snapshot --at … --no-end -o snaps`, `render --workers 5 --fps 30 --crf 20`, `transcribe <wav> -d t_<slug> --json` (Parakeet; run from `auraly-min/src`), reading JSON reports |
 | `hyperframes-animation` | when making or tuning pop-ups, headline or caption motion | GSAP seek-safe rules (`immediateRender:false`, a single paused timeline), eases, staggers, text effects |
-| `earshot` | before saying how any audio sounds: music choice, checking breaths, mix, final check | `python -m earshot timeline <file> --detail low`, `find "a person breathing in…"` (venv `<TOOLS>\earshot`) |
+| `earshot` | before saying how any audio sounds: music choice, checking breaths, mix, final check | `python -m earshot timeline <file> --detail low`, `find "a person breathing in…"` (venv `<TOOLS>\earshot`; optional, not installed by the setup: without it use `qa.sh` and FFmpeg meters, and say that nobody listened) |
 
 ## Often
 | Skill | Load it when |

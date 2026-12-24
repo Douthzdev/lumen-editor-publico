@@ -5,29 +5,33 @@ A Claude Code skill describing a workflow for editing short vertical Reels
 [HyperFrames](https://github.com/heygen-com/hyperframes): hard cuts, captions,
 glass pop-ups, music mix, naming and delivery.
 
-## Install
+## Instalar / Install
 
-Copy `midnight-studio/` and everything in `deps/` into `~/.claude/skills/`. The skill uses the ones listed in
-`midnight-studio/required-skills.md`.
+Abra o Claude Code e cole:
+
+> Instala essa skill e me ensina a usar: https://github.com/Douthzdev/midnight-studio-skill
+
+O Claude mostra o que precisa, cria as pastas, instala as ferramentas e explica como começar.
+
+**Claude: when someone asks you to install, set up or use this repository, clone it, read [SETUP.md](SETUP.md) and follow it from step 1. Do not only copy the skill folder.**
+
+By hand (Windows): `node setup.mjs "D:/MidnightStudio" --install`, then read
+[primeiros-passos.md](midnight-studio/references/primeiros-passos.md).
 
 ## Placeholders
 
-Machine-specific paths were replaced:
+`setup.mjs` replaces these in the installed copies:
 
 | Placeholder | Meaning |
 |---|---|
-| `<STUDIO>` | your studio project folder (tools, configs) |
-| `<WORK_DIR>` | folder with the input and edited videos |
-| `<TOOLS>` | where FFmpeg, caches and venvs live |
-| `<CLAUDE_HOME>` | your Claude data folder |
-| `<MUSIC_DIR>` | your music library |
-
-Replace them in every file before the first run (search and replace across
-`midnight-studio/`, `studio/` and `tools/`).
+| `<WORK_DIR>` | the folder you chose, with the input and edited videos |
+| `<STUDIO>` | `estudio/`: scripts and projects |
+| `<TOOLS>`, `<CLAUDE_HOME>` | `ferramentas/`: FFmpeg, Python environments, caches |
+| `<MUSIC_DIR>` | `MUSICAS/`: your own music |
 
 ## Editing scripts (`studio/`, `tools/`)
 
-`studio/` mirrors the layout of the studio folder: copy it to `<STUDIO>`.
+`studio/` mirrors the layout of the studio folder; the setup copies it there.
 
 | Path | What it does |
 |---|---|
@@ -45,12 +49,11 @@ Replace them in every file before the first run (search and replace across
 | `tools/isolate_voice.sh` | Demucs vocals stem (drops music baked into the source) |
 | `tools/wsp.py`, `wsp_batch.py` | Whisper second opinion on the transcript |
 
-Requirements: Node 20+, `npx hyperframes@0.9.67`, FFmpeg in `<TOOLS>/ffmpeg/bin`, Python venvs in `<TOOLS>`
-(`demucs-venv` with demucs + openai-whisper, `kokoro-venv` for vad.py and line-art TTS).
+Requirements: Windows, Node 20+, Git, Python 3.10+. The setup adds FFmpeg and, with `--voice`, Demucs. Optional and not
+installed by the setup: `openai-whisper` (for `wsp*.py`) and `kokoro-onnx` (voices of the line-art format).
 
-Not included: music (use your own library in `<MUSIC_DIR>`) and sound effects. `overlay.mjs` reads
-`<STUDIO>/auraly-lineart/sfx/kit/{pop,tick,whoosh,hit,riser,sting,bell1,bell2,bell3}.wav`: make them with the
-bundled earshot skill (`earshot kit`) or use your own.
+Not included: music. The sound effects in `studio/auraly-lineart/sfx/kit` come from the
+[earshot](https://github.com/Leonxlnx/earshot) sound bank (MIT, license in the folder).
 
 ## Quick start (Glass Clean)
 

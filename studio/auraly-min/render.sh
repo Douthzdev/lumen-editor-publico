@@ -1,6 +1,6 @@
 #!/bin/bash
 # render.sh <list file>  (configs already built by build.sh); logs in <CLAUDE_HOME>/temp/render
-export PATH="<TOOLS>/ffmpeg/bin:$PATH" HYPERFRAMES_EXTRACT_CACHE_DIR=<TOOLS>/hf-frames TMPDIR=<TOOLS>/hf-frames TEMP=<TOOLS>/hf-frames TMP=<TOOLS>/hf-frames
+source "<STUDIO>/auraly-min/env.sh"
 SRC="<STUDIO>/auraly-min/src"; L="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 cd "<STUDIO>/auraly-lineart"; mkdir -p "<CLAUDE_HOME>/temp/render"
 while IFS='|' read -r slug name; do

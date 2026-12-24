@@ -14,7 +14,7 @@ const OUTDIR = "<WORK_DIR>/VIDEOS EDITADOS";
 const MUSIC = "<MUSIC_DIR>/Snowfall.mp3";
 const LK = STUDIO + "/auraly-lineart/sfx/kit/";
 if (!fs.existsSync(RAW)) throw new Error("missing " + RAW);
-const env = { ...process.env, PATH: "<TOOLS>/ffmpeg/bin;" + process.env.PATH };
+const env = { ...process.env, PATH: "<TOOLS>/ffmpeg/bin;" + process.env.PATH, HYPERFRAMES_FFMPEG_PATH: "<TOOLS>/ffmpeg/bin/ffmpeg.exe", HYPERFRAMES_FFPROBE_PATH: "<TOOLS>/ffmpeg/bin/ffprobe.exe" };
 for (const k of ["HYPERFRAMES_EXTRACT_CACHE_DIR", "TMPDIR", "TEMP", "TMP"]) env[k] = "<TOOLS>/hf-frames";
 const ff = (args) => { const r = spawnSync("ffmpeg", args, { encoding: "utf8", env, maxBuffer: 1 << 26 }); return (r.stderr || "") + (r.stdout || ""); };
 const ffp = (f) => +spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], { encoding: "utf8", env }).stdout.trim();

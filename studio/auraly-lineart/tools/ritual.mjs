@@ -10,7 +10,7 @@ const RENDER = process.argv.includes("--render");
 const ROOT = "<STUDIO>/auraly-lineart", P = ROOT + "/v19-ritual-888";
 const VO = ROOT + "/vo/v19.wav", TR = ROOT + "/vo/t_v19/transcript.json", LINES = ROOT + "/vo/v19.lines.json";
 const MUSIC = "<MUSIC_DIR>/øneheart x antent - rain inside.mp3", LK = ROOT + "/sfx/kit/";
-const env = { ...process.env, PATH: "<TOOLS>/ffmpeg/bin;" + process.env.PATH };
+const env = { ...process.env, PATH: "<TOOLS>/ffmpeg/bin;" + process.env.PATH, HYPERFRAMES_FFMPEG_PATH: "<TOOLS>/ffmpeg/bin/ffmpeg.exe", HYPERFRAMES_FFPROBE_PATH: "<TOOLS>/ffmpeg/bin/ffprobe.exe" };
 for (const k of ["HYPERFRAMES_EXTRACT_CACHE_DIR", "TMPDIR", "TEMP", "TMP"]) env[k] = "<TOOLS>/hf-frames";
 const ff = (args) => { const r = spawnSync("ffmpeg", args, { encoding: "utf8", env, maxBuffer: 1 << 26 }); return (r.stderr || "") + (r.stdout || ""); };
 const ffp = (f) => +spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], { encoding: "utf8", env }).stdout.trim();

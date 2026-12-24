@@ -6,14 +6,16 @@ description: The Midnight / Auraly creative process for Instagram & Facebook Ree
 # Midnight Studio — how we make the videos
 
 Everything lives in `<STUDIO>` (your local studio folder; the editing scripts are in this repo's `studio/` — never commit secrets, keys or media).
-Inputs arrive in `<WORK_DIR>\VIDEOS PARA EDITAR`. The user writes in Portuguese; on-screen copy is in the audio's language (headline, pops, captions, CTA).
+Inputs arrive in `<WORK_DIR>\VIDEOS PARA EDITAR`. Answer in the user's language; on-screen copy is in the audio's language (headline, pops, captions, CTA).
 
 Detailed notes per topic are in `references/` (synced from Claude's memory). Read the one for the format you use.
 
-**Skills to load first:** `references/required-skills.md` — always `hyperframes`, `hyperframes-core`, `hyperframes-cli`, `earshot` (+ `hyperframes-animation` for motion changes). Copies of every needed skill are in `skill/deps/`.
+**Skills to load first:** `required-skills.md` — always `hyperframes`, `hyperframes-core`, `hyperframes-cli`, `earshot` (+ `hyperframes-animation` for motion changes). The setup installs them all.
+
+**First run:** if this file still shows path placeholders in capitals between angle brackets, nothing is installed yet: follow `SETUP.md` of the repository (https://github.com/Douthzdev/midnight-studio-skill). If the person is new or asks how to start, present `references/primeiros-passos.md`. If `references/meu-padrao.md` exists, read it: it has this person's own rules (names, language, keyword, delivery) and wins over this file.
 
 ## 0. Ground rules (always)
-- **Nothing on C:.** Tools, caches, temp → `<TOOLS>` / `<CLAUDE_HOME>\temp`. FFmpeg `<TOOLS>\ffmpeg\bin` (prepend to PATH). Set `HYPERFRAMES_EXTRACT_CACHE_DIR=TMPDIR=TEMP=TMP=<TOOLS>/hf-frames` for renders. → `references/hyperframes-setup-on-m-drive.md`
+- **Keep everything in the studio folder.** Tools, caches, temp → `<TOOLS>` / `<CLAUDE_HOME>\temp`. FFmpeg `<TOOLS>\ffmpeg\bin` (prepend to PATH). Set `HYPERFRAMES_EXTRACT_CACHE_DIR=TMPDIR=TEMP=TMP=<TOOLS>/hf-frames` for renders. → `references/hyperframes-setup-on-m-drive.md`
 - **Only edit**, never rewrite the script or regenerate voice. Copy risks (fear, urgency, money promises, engagement bait, expiring dates) → keep the words verbatim, flag them briefly in the final message.
 - **Hard cuts, zero breaths/pauses** in talking heads (`tools/vad.py` + silencedetect 0.14 s @ −40 dB). → `references/no-breaths-hard-cuts.md`
 - **Remove AI glitches**: repeated sentences, garbled restarts, stage directions read aloud → `src/t_<slug>/edits.json` `{"drop":[[a,b]],"add":[…],"retext":[[t,"word"|""]]}`. Run `tools/verify/reps.py`. → `references/ai-avatar-glitch-cleanup.md`
@@ -46,17 +48,17 @@ Detailed notes per topic are in `references/` (synced from Claude's memory). Rea
 - A different song in every video.
 
 The steps below are the general workflow; the `*_hb`, `mk_*` files named there are examples that are not in this public copy.
-1. **Join hook + Fala** → `auraly-min/prep_hb.sh` makes `src/r<n>_<avatar>.mp4` (30 fps, 1080×1920, 48 k) + 16 k wav + Parakeet transcript (`npx hyperframes@0.9.67 transcribe`, run FROM `auraly-min/src`).
+1. **Join hook + Fala** → copy `auraly-min/prep_template.sh` to `prep_<batch>.sh`, fill `LIST`, run it: makes `src/<slug>.mp4` (30 fps, 1080×1920, 48 k) + 16 k wav + Parakeet transcript (`npx hyperframes@0.9.67 transcribe`, run FROM `auraly-min/src`).
 2. **Read every transcript** (dump with timestamps). Find glitches → edits.json per slug. ASR caption errors → config `fix` (word map) or `retext` (by time).
 3. **Config per script** (`auraly-min/scripts/mk_hb.mjs` → `hb_r<n>.json`, template `_TEMPLATE-glass-clean.json` / `laura.json`): `hook` (silent b-roll length), `headDur`, `head`, `music`, `fix`, `accent` words, `pops` each tied to a spoken phrase (`at`, `end`/`dur`, `pos` tl|tr|top|ml|bot|cta).
    Pop types: chip, card, question, day, list (`strike`, `check`), stats (count-up, ring), pattern, circle, cta, **letters** (initials grid), **comment** (types the word spoken after `at`), **stories** (profile pic + IG ring + arrow to the real profile pic, holds to the end).
    **Colour tones** (`"tones": true`, per-pop `tone`: gold = abundance/blessings, green = money/good news, red = warnings/dates/scarcity, pink = love, none) tint the glass + accent caption words by meaning.
    **Hook attention package** (`"attn": true`): sub hit + chime + glowing headline at 0, slow push-in, riser into the hook→body cut, flash + punch-out + impact on it, music ducked before it. With a b-roll hook that has speech/action, set `hook` = the scene-change time (kept whole). **16:9 sources**: `"wide": true` (1920×1080 render, overlays ×1.25). Example batch: `scripts/mk_n.mjs`, `prep_n.sh`, `build_n.sh`.
    **Tarot "pick a card" hook** (`pick: {cards, corner}` + `hook: 6`): glowing 1/2 tracked on the held cards (`auraly-min/scripts/cardtrack.py`) + "Pick a card." → body. Example batch: `scripts/mk_p.mjs`, `prep_p.sh`, `build_p.sh`.
-4. **Build all** `bash auraly-min/build_hb.sh` → fix every `skipped:` (phrase not said by that avatar — use words all avatars say), `CLASH` (same zone busy → change `pos`), real `GAP` > 5 s (add a pop; gaps inside a stats/stories pop are fine).
-5. **Snapshot** `node auraly-min/poptimes.mjs <slug>` → `npx hyperframes@0.9.67 snapshot --at <times> --no-end -o snaps` → look at contact-sheet.jpg.
-6. **Render** `bash auraly-min/build_hb.sh --render` (background; ~4–5 min each; `--workers 5`). Transient `ERR_NO_BUFFER_SPACE` → just re-run that slug.
-7. **Verify**: `silencedetect=n=-40dB:d=0.25` on `<slug>/assets/voice.wav` → only the silent hook may show up.
+4. **Build all** `bash auraly-min/build.sh list.txt` (twice; `list.txt` has `slug|Name` per line) → fix every `skipped:` (phrase not said by that avatar — use words all avatars say), `CLASH` (same zone busy → change `pos`), real `GAP` > 5 s (add a pop; gaps inside a stats/stories pop are fine).
+5. **Snapshot** `node auraly-min/poptimes.mjs <slug>` → `source auraly-min/env.sh` (always before a manual `npx hyperframes` command, or it does not find FFmpeg) → `npx hyperframes@0.9.67 snapshot --at <times> --no-end -o snaps` → look at contact-sheet.jpg.
+6. **Render** `bash auraly-min/render.sh list.txt` (background; ~4–5 min each; `--workers 5`). Transient `ERR_NO_BUFFER_SPACE` → just re-run that slug.
+7. **Verify**: `bash auraly-min/qa.sh <slug> "<Name>"` (pauses, words, loudness). By hand: `silencedetect=n=-40dB:d=0.25` on `<slug>/assets/voice.wav` → only the silent hook may show up.
 8. **Deliver** (see §4) + SendUserFile (files > 30 MB only show in the desktop app — say so).
 
 ## 3. Look & sound rules
@@ -73,9 +75,8 @@ The steps below are the general workflow; the `*_hb`, `mk_*` files named there a
 - After delivery delete heavy intermediates, keep the light project. → `references/video-cleanup-after-render.md`, `references/midnight-folder-and-md-naming.md`
 
 ## 5. Other recurring jobs
-- Hook recreation prompts from a reference Reel (A first frame / B Flow animation / C talking frame per avatar) → `references/hook-recreation-workflow.md`, avatars in `references/avatar-roster.md`.
+- Hook recreation prompts from a reference Reel (A first frame / B Flow animation / C talking frame per avatar) → `references/hook-recreation-workflow.md`.
 - Feedback prompts for the video generator (MUSE): structured list of what went wrong (glitches, repeats, stage directions read aloud, pauses) + generic quality rules.
-- Funnel brief and CTA rules → `references/auraly-video-edit-playbook.md`.
 
 ## 6. Keeping this skill current
 After any new format, user feedback, or tool change: update the memory note, then copy it into `references/`. Edit this SKILL.md directly when the workflow itself changes.
