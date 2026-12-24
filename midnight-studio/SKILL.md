@@ -6,7 +6,7 @@ description: The Midnight / Auraly creative process for Instagram & Facebook Ree
 # Midnight Studio — how we make the videos
 
 Everything lives in `<STUDIO>` (your local studio folder; the editing scripts are in this repo's `studio/` — never commit secrets, keys or media).
-Inputs arrive in `<WORK_DIR>\VIDEOS PARA EDITAR`. The user writes in Portuguese; on-screen copy is in the audio's language (Spanish since 2026-12-14).
+Inputs arrive in `<WORK_DIR>\VIDEOS PARA EDITAR`. The user writes in Portuguese; on-screen copy is in the audio's language (headline, pops, captions, CTA).
 
 Detailed notes per topic are in `references/` (synced from Claude's memory). Read the one for the format you use.
 
@@ -17,14 +17,15 @@ Detailed notes per topic are in `references/` (synced from Claude's memory). Rea
 - **Only edit**, never rewrite the script or regenerate voice. Copy risks (fear, urgency, money promises, engagement bait, expiring dates) → keep the words verbatim, flag them briefly in the final message.
 - **Hard cuts, zero breaths/pauses** in talking heads (`tools/vad.py` + silencedetect 0.14 s @ −40 dB). → `references/no-breaths-hard-cuts.md`
 - **Remove AI glitches**: repeated sentences, garbled restarts, stage directions read aloud → `src/t_<slug>/edits.json` `{"drop":[[a,b]],"add":[…],"retext":[[t,"word"|""]]}`. Run `tools/verify/reps.py`. → `references/ai-avatar-glitch-cleanup.md`
-- **Headline** readable from frame 0, one strong persuasive line (+ serif italic second line), gone by ~4–5 s (or when the hook ends).
+- **Headline** readable from frame 0, one strong persuasive line (+ serif italic second line), gone by ~4–5 s (or when the hook ends). On avatar edits it is alarming, red and ALWAYS at the top.
 - **Finish in one go**: build → snapshot check → render → verify audio → deliver → clean intermediates. Don't stop for approval mid-way.
 - Use the HyperFrames / earshot skills automatically.
 
 ## 1. Pick the format (edit OPTIONS — offer by name)
 | Format | Tool (`auraly-lineart/tools/`) | When | Note |
 |---|---|---|---|
-| **Glass Clean** ⭐ (user loved it) | `overlay.mjs` | talking-head / multi-shot UGC, footage untouched + dark-glass pop-ups | `references/overlay-popups-format.md` |
+| **STANDARD: Glass Clean + dimmed captions** ⭐ | `overlay.mjs` + `scenes.mjs` | EVERY avatar batch, without asking, unless the user names another format | `references/glass-clean-2-scenes-ghost-captions.md` |
+| Glass Clean (base of the standard) | `overlay.mjs` | pop types, colour tones, 16:9, "pick a card" | `references/overlay-popups-format.md` |
 | Avatar batch (viral + split + glow captions) | `batch.mjs` | 4 scripts × 4 avatars | `references/avatar-batch-editor.md` |
 | Minimal headline | `minimal.mjs` | panels w/ drawn icons + face card | `references/minimal-headline-format.md` |
 | Story-arc diagram | `arc.mjs` | neon chart + face card | `references/story-arc-diagram-format.md` |
@@ -37,6 +38,14 @@ Detailed notes per topic are in `references/` (synced from Claude's memory). Rea
 | Kinetic type + icon map | (not built) | word-sized type, step icon-map | `references/kinetic-iconmap-format.md` |
 
 ## 2. Glass Clean, hook + body batch (the current standard workflow)
+**Start from `auraly-min/scripts/_TEMPLATE-standard.json`** (with `prep_template.sh`, `build.sh`, `render.sh`, `qa.sh`). The approved recipe:
+- Captions `capGhost: true`: the line is already on screen dimmed and each word lights up when spoken.
+- Small chips pinned to the side edge, sliding in, ~3 s each with calm gaps; never centred, never over the face, held props or captions.
+- Illustrated pop-ups (`scenes.mjs`) few and slow: 1–3 moments per video, drawn for what the copy says. Never all the time (rejected: too fast, too much to follow; the audience is 35–55).
+- Zooms in/out, angel numbers every ~10 s in the upper corner until the keyword, then a comment bar with the keyword fixed until the end, and the stories card at the end.
+- A different song in every video.
+
+The steps below are the general workflow; the `*_hb`, `mk_*` files named there are examples that are not in this public copy.
 1. **Join hook + Fala** → `auraly-min/prep_hb.sh` makes `src/r<n>_<avatar>.mp4` (30 fps, 1080×1920, 48 k) + 16 k wav + Parakeet transcript (`npx hyperframes@0.9.67 transcribe`, run FROM `auraly-min/src`).
 2. **Read every transcript** (dump with timestamps). Find glitches → edits.json per slug. ASR caption errors → config `fix` (word map) or `retext` (by time).
 3. **Config per script** (`auraly-min/scripts/mk_hb.mjs` → `hb_r<n>.json`, template `_TEMPLATE-glass-clean.json` / `laura.json`): `hook` (silent b-roll length), `headDur`, `head`, `music`, `fix`, `accent` words, `pops` each tied to a spoken phrase (`at`, `end`/`dur`, `pos` tl|tr|top|ml|bot|cta).
@@ -52,9 +61,9 @@ Detailed notes per topic are in `references/` (synced from Claude's memory). Rea
 
 ## 3. Look & sound rules
 - Glass: `rgba(18,18,22,.46)` + blur 22, white line icons, sage accent `#A8E6BE`, coral `#FF9C86` for problems. Minimal, never cluttered.
-- Captions: white Inter 600 64 px + accent words in Instrument Serif italic 94 px, top 1385 (caption-lab styles 3/4/5 are favorites). No boxes behind captions.
+- Captions: dimmed line that lights up per word (`capGhost`), white Inter 600 + accent words in Instrument Serif italic; size and position per avatar in the config (`capSize`, `capTop`). No boxes behind captions.
 - Instagram UI: profile pic ≈ (180, 1550) in 1080×1920; right rail x > 880, y 880–1620; bottom ~20 % is dead. "Tap my profile picture" arrows point DOWN-LEFT. → `references/instagram-reels-ui-layout.md`
-- Music from `<MUSIC_DIR>/` (calm/mystical: Stargazing, Snowfall, Interistelar Theme Piano, rain inside, FKJ Ylang Ylang…), ~18 dB under the voice; soft pop/tick SFX only. Final loudnorm I = −15.
+- Music: explore the whole library in `<MUSIC_DIR>/`, one different track per video, not the same few songs; ~18–19 dB under the voice; soft pop/tick SFX only. Final loudnorm I = −15.
 - Source A/V pitfall: AI mp4s have audio timestamp jumps → cut audio from a decoded 48 k wav, `fps=30:start_time=0`, snap cuts to the 1/30 s grid, tpad last frame.
 
 ## 4. Naming & delivery

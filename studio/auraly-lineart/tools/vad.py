@@ -62,7 +62,7 @@ while i < n:
         if j - i >= 30: keep[i + 3:j - 3] = False
         i = j
     else: i += 1
-# a breath can carry a short, quiet pitched "hm" in the middle (Sienna 38.048: exhale, 20 ms at -17 dB, inhale). Bridge such
+# a breath can carry a short, quiet pitched "hm" in the middle (exhale, 20 ms at -17 dB, inhale). Bridge such
 # blips (<= 40 ms, > 15 dB under ref) and cut the joined run only when it is long (>= 0.45 s); louder or longer voicing is a word
 air2 = air.copy(); i = 0
 while i < n:
@@ -80,6 +80,21 @@ while i < n:
         if j - i >= 45: keep[i + 3:j - 3] = False
         i = j
     else: i += 1
+# edits.json {"tails": true}: extend each kept run while the sound stays > noise+15 dB (max 0.6 s). For voices whose word
+# endings are breathy/unvoiced (the cut fell 0.3 s early on such a word); a breath after a dip is not reached
+if len(sys.argv) > 3 and json.load(open(sys.argv[3], encoding="utf8")).get("tails"):
+    ext = keep.copy()
+    for i in range(1, n):
+        if keep[i - 1] and not keep[i]:
+            j, low = i, 0  # a stop consonant's closure ("es-p-erando") dips < 40 ms: bridge it; a longer dip is the pause
+            while j < n and j - i < 60 and low < 4:
+                low = low + 1 if db[j] <= noise + 15 else 0; ext[j] = True; j += 1
+            ext[j - low:j] = False
+    keep = ext
+# edits.json {"keep": [[a, b], ...]}: raw stretches forced back in (a breathy old voice reads as unpitched "air",
+# so soft word endings like "escasez" / "sello" were cut); times from Whisper words, applied before the drops
+if len(sys.argv) > 3:
+    for a, b in json.load(open(sys.argv[3], encoding="utf8")).get("keep", []): keep[int(a / 0.01):int(b / 0.01) + 1] = True
 # edits.json {"drop": [[a, b], ...]}: AI-avatar glitches (repeated sentence, garbled false start) removed by hand-picked
 # raw times; each edge snaps to the quietest frame within 0.2 s so the cut lands between words, not inside one
 if len(sys.argv) > 3:
@@ -97,7 +112,7 @@ while i < n:
     else: i += 1
 iv = [v for v in iv if v[1] - v[0] >= 0.06]
 # a lone scrap < 0.25 s (0.37 with the 50/70 ms pads) with no clear pitch (< 50 ms in a row of voicing > 0.6) is the end of an inhale left between cuts
-# (Sienna 38.048: 0.2 s right before "Now"); every real word, even "a" or "I", has a longer voiced stretch
+# (0.2 s right before "Now"); every real word, even "a" or "I", has a longer voiced stretch
 def _voiced_run(a, b):
     best = cur = 0
     for v in vo[int(a / 0.01):min(n, int(b / 0.01))]:

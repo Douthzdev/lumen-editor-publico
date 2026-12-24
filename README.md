@@ -31,7 +31,8 @@ Replace them in every file before the first run (search and replace across
 
 | Path | What it does |
 |---|---|
-| `studio/auraly-lineart/tools/overlay.mjs` | **Glass Clean**, the main format: footage untouched, dark-glass pop-ups, captions, headline, music |
+| `studio/auraly-lineart/tools/overlay.mjs` | **Glass Clean**, the main format: footage untouched, dark-glass pop-ups, captions (dimmed, lighting up per word), headline, music |
+| `studio/auraly-lineart/tools/scenes.mjs` | illustrated pop-ups used by `overlay.mjs` (`type: "scene"`) |
 | `studio/auraly-lineart/tools/vad.py` | hard cuts: removes pauses, breaths and gasps |
 | `studio/auraly-lineart/tools/verify/` | checks: repeated lines (`reps.py`), voice diff |
 | `studio/auraly-lineart/tools/*.mjs` | the other formats in the skill's table (arc, minimal, viral, clean, split, thread, ritual, line-art `build.mjs`) |
@@ -39,7 +40,8 @@ Replace them in every file before the first run (search and replace across
 | `studio/auraly-min/build.sh`, `render.sh` | build / render a batch from a list file (`slug|Name` per line) |
 | `studio/auraly-min/qa.sh` | pauses left, re-ASR word check, LUFS |
 | `studio/auraly-min/poptimes.mjs` | times of every pop, for `hyperframes snapshot` |
-| `studio/auraly-min/scripts/_TEMPLATE-glass-clean.json` | config template for one video |
+| `studio/auraly-min/scripts/_TEMPLATE-glass-clean.json` | config template: basic Glass Clean, all pop types |
+| `studio/auraly-min/scripts/_TEMPLATE-standard.json` | **config template of the current standard** (replace every `at` with a phrase really spoken) |
 | `tools/isolate_voice.sh` | Demucs vocals stem (drops music baked into the source) |
 | `tools/wsp.py`, `wsp_batch.py` | Whisper second opinion on the transcript |
 
@@ -53,7 +55,7 @@ bundled earshot skill (`earshot kit`) or use your own.
 ## Quick start (Glass Clean)
 
 1. Copy `prep_template.sh` to `prep_<batch>.sh`, fill `LIST` (`slug|hook file|body file`), run it.
-2. Read each transcript; put AI glitches in `src/t_<slug>/edits.json`, write `scripts/<slug>.json` from the template.
+2. Read each transcript; put AI glitches in `src/t_<slug>/edits.json`, write `scripts/<slug>.json` from `_TEMPLATE-standard.json`.
 3. `bash build.sh list.txt` twice; fix every `skipped`, `CLASH` and `GAP`.
 4. Snapshot the pop times and look at the contact sheet.
 5. `bash render.sh list.txt`, then `bash qa.sh <slug> "<Name>"`.

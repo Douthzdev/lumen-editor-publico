@@ -119,3 +119,14 @@ It was built as `auraly-lineart/tools/overlay.mjs <video> <Name> <slug> <script.
 - **Clean CTA (user, 2026-12-11):** the stories pop felt "arrastado" (dragged). With config `ctaClean: true` (opt-in in overlay.mjs) it becomes a compact pill: it is as wide as its text and centred (fit-content), with a 128 px profile pic, a 46/30 px title/sub and no shine sweep or breathing scale. The hand taps every 3 s instead of 1.5 s, and the arrow bob is slower (0.8 s). Use it with `pos:"top", noArrow:true` when the avatar holds a prop low (a candle bowl). All 2026-12-11 batches used it (`mk_e3.mjs`, `mk_e4.mjs`). The user's verdict is pending.
 - **The headline "It works so fast, it's scary…" is now the default test headline** (2026-12-11, user asked for it on all 10 videos of the batch; ES "Funciona tan rápido / *que da miedo…*").
 - **Wrong 10 s clips (2026-12-11):** generator clips named `media-generation-<avatar>-<label>-take-0-<uuid>` came with the batch. They are Google Flow downloads, and the label comes from the prompt. "closed" clips were the END (CTA) of another script, not hooks. Transcribe every short clip before joining it as a hook. If its words do not open the body's script, ask the user before joining. In that batch they were joined anyway and had to be rolled back.
+
+- **Render one at a time.** `overlay.mjs --render` takes a lock (`<TOOLS>/hf-render.lock`, stale after 45 min), so parallel queues wait for each other. Build and QA steps may run in parallel.
+- **Keyword fixed to the end.** When the avatar says the keyword, a comment bar types it and stays until the end: `{type:"comment", at, text, hold:true, top, left, w}` on the pops side. Numbers stop at the keyword.
+
+## Avatar standard (replaces "lower and centred" pops)
+- **Headline ALWAYS AT THE TOP**, alarming, `headTone: "red"` (`headTop` 130-210). It may overlap the forehead.
+- **Pop-ups ON THE SIDE, NEVER CENTRED:** `pos tl/tr`, `popSide: 28`, `slideIn: true`, on the side away from the prop, at chest level (`popTop` about 1000).
+- **Safe zone = only the top and bottom extremes**, where Instagram hides things. The sides are free, as long as the person is not covered.
+- **Zoom in/out:** `S.zooms [{at, scale, dur, slow}]`: a punch-in on strong beats (1.1-1.16) and slow pushes (1.08).
+- **Angel numbers** held about 10 s each, on the free side.
+- Plus dimmed captions and a few slow illustrated pop-ups: [[glass-clean-2-scenes-ghost-captions]].

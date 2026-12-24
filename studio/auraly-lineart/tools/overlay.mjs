@@ -5,6 +5,7 @@
 //   cut pipeline (vad.py hard cuts + edits.json drops) is the same as minimal.mjs; wav + transcript in auraly-min/src.
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
+import { SCENES, DEFS, CSS as SCENE_CSS } from "./scenes.mjs"; // illustrated pops: { type: "scene", name, split, k, x }
 
 const [RAW, NAME, SLUG, SCRIPT] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const RENDER = process.argv.includes("--render");
@@ -20,6 +21,7 @@ const ff = (args) => { const r = spawnSync("ffmpeg", args, { encoding: "utf8", e
 const ffp = (f) => +spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], { encoding: "utf8", env }).stdout.trim();
 const T = (x) => (+x).toFixed(3);
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+let POPCSS = ""; // per-pop overrides: pop.top / pop.left (px)
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const fmt = (s) => esc(s).replace(/\*([^*]+)\*/g, "<em>$1</em>");
 fs.mkdirSync(P + "/assets", { recursive: true }); fs.mkdirSync(P + "/compositions", { recursive: true });
@@ -45,7 +47,7 @@ const mapT = (t) => { for (let i = 0; i < keep.length; i++) { if (t < keep[i][0]
 const BODY = P + "/assets/body.mp4";
 if (!fs.existsSync(BODY) || RENDER) {
   const WAV48 = P + "/assets/full48.wav"; ff(["-hide_banner", "-y", "-i", RAW, "-vn", "-ac", "2", "-ar", "48000", WAV48]); // audio cut from the decoded wav (same timeline as the transcript); the mp4 audio track has timestamp gaps
-  const fc = keep.map(([a, b], i) => `[0:v]fps=30:start_time=0,trim=${a.toFixed(3)}:${Math.min(b, rawLen - 0.04).toFixed(3)},setpts=PTS-STARTPTS${b > rawLen - 0.04 ? `,tpad=stop_mode=clone:stop_duration=${(b - rawLen + 0.04).toFixed(3)}` : ""},scale=${VW}:${VH}:flags=lanczos[v${i}];[1:a]atrim=${a.toFixed(3)}:${b.toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st=${(b - a - 0.012).toFixed(3)}:d=0.012[a${i}];`).join("") + keep.map((_, i) => `[v${i}][a${i}]`).join("") + `concat=n=${keep.length}:v=1:a=1[v][a]`;
+  const fc = keep.map(([a, b], i) => `[0:v]fps=30:start_time=0,trim=${a.toFixed(3)}:${Math.min(b, rawLen - 0.04).toFixed(3)},setpts=PTS-STARTPTS${b > rawLen - 0.04 ? `,tpad=stop_mode=clone:stop_duration=${(b - rawLen + 0.04).toFixed(3)}` : ""}${S.crop ? `,crop=${S.crop}` : ""},scale=${VW}:${VH}:flags=lanczos,setsar=1[v${i}];[1:a]atrim=${a.toFixed(3)}:${b.toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st=${(b - a - 0.012).toFixed(3)}:d=0.012[a${i}];`).join("") + keep.map((_, i) => `[v${i}][a${i}]`).join("") + `concat=n=${keep.length}:v=1:a=1[v][a]`;
   ff(["-hide_banner", "-y", "-i", RAW, "-i", WAV48, "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-c:v", "h264_nvenc", "-preset", "p5", "-rc", "vbr", "-cq", "18", "-b:v", "0", "-c:a", "aac", "-b:a", "192k", BODY]);
 }
 // profile picture for the stories CTA: square crop of the face, a few seconds into the body
@@ -118,25 +120,44 @@ if (PK) for (const s of ["L", "R"]) { const a = PK[0][s], mv = PK.find((r) => !r
 // ---------- pop-ups ----------
 const HEADT = PK ? Math.max(pickEnd.L, pickEnd.R) + 0.2 : S.headDur ?? 4.4;
 let html = "", tw = ""; const cues = [], evs = [0, HEADT];
-const inn = (sel, t) => { tw += `tl.fromTo("${sel}",{opacity:0,scale:0.86,y:26,filter:"blur(12px)"},{opacity:1,scale:1,y:0,filter:"blur(0px)",duration:0.55,ease:"expo.out",immediateRender:false},${T(t)});\n`; };
-const out = (sel, t) => { tw += `tl.to("${sel}",{opacity:0,y:-18,scale:0.96,filter:"blur(10px)",duration:0.35,ease:"power2.in"},${T(t)});\n`; };
+const SIDE = {}; // pop id -> -1 left edge / 1 right edge (S.slideIn)
+const inn = (sel, t) => { const sd = S.slideIn && SIDE[sel.slice(1)]; if (sd) { tw += `tl.fromTo("${sel}",{opacity:0,x:${sd * 160},filter:"blur(6px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.5,ease:"expo.out",immediateRender:false},${T(t)});\n`; return; } tw += `tl.fromTo("${sel}",{opacity:0,scale:0.86,y:26,filter:"blur(12px)"},{opacity:1,scale:1,y:0,filter:"blur(0px)",duration:0.55,ease:"expo.out",immediateRender:false},${T(t)});\n`; };
+const out = (sel, t) => { const sd = S.slideIn && SIDE[sel.slice(1)]; if (sd) { tw += `tl.to("${sel}",{opacity:0,x:${sd * 140},duration:0.35,ease:"power2.in"},${T(t)});\n`; return; } tw += `tl.to("${sel}",{opacity:0,y:-18,scale:0.96,filter:"blur(10px)",duration:0.35,ease:"power2.in"},${T(t)});\n`; };
 const slots = {}; // pos -> busy until
+const SPLITS = []; // stage scenes: [start, end], captions move inside the panel
 let after = 0;
 S.pops.forEach((p, k) => {
   const id = `p${k}`, t0 = tOf(p.at, after);
   if (t0 == null) { console.log("skipped: " + p.at); return; }
   const t = Math.max(t0 - 0.12, HEADT * (p.type === "circle" || p.early ? 0 : 1) + 0.05); after = t0 + 0.1;
   let e = p.end ? (tOf(p.end, t0, true) ?? t + (p.dur ?? 3)) + 0.35 : t + (p.dur ?? 3);
-  if (p.type === "cta") e = TOTAL;
+  if (p.type === "cta" || p.hold) e = TOTAL; // hold: stays on screen to the end (e.g. the keyword to comment)
   e = Math.min(e, TOTAL);
   const pos = p.pos || { day: "top", question: "top", stats: "top", cta: "cta", circle: "circle", pattern: "tr", letters: "top", comment: "bot", stories: "bot" }[p.type] || "tl";
+  SIDE[id] = pos === "tl" ? -1 : pos === "tr" ? 1 : 0;
   const zone = !WIDE && ["tl", "tr", "top"].includes(pos) ? "top" : pos; // 16:9: left and right corners do not overlap
   if ((slots[zone] ?? 0) > t) console.log(`CLASH ${p.type} "${p.at}" @${t.toFixed(1)} (zone ${zone} busy until ${slots[zone].toFixed(1)})`);
-  slots[zone] = e;
+  if (!p.hold) slots[zone] = e; // a held pop has its own fixed spot (set top), it does not block the zone
   evs.push(t, e); cues.push({ kind: "pop", t: t + 0.02 });
   const tn0 = p.tone || toneOf([p.text, p.title, p.sub, ...(p.items || []).map((x) => x.text || x.small)].join(" ")), tn = tn0 === "none" ? null : tn0, [ACH, ACR] = TONES[tn || "sage"];
   const cls = `pop ${pos}${tn ? " kt k-" + tn : ""}`;
-  if (p.type === "chip") {
+  if (p.top != null) POPCSS += `#${id}{top:${p.top}px !important;}`;
+  if (p.w != null) POPCSS += `#${id}{width:${p.w}px !important;}`;
+  if (p.left != null) POPCSS += `#${id}{left:${p.left}px !important;right:auto !important;margin:0 !important;}`; // e.g. move the centred stories pill off a held prop
+  if (p.type === "scene") { // S.splitY: how far the avatar slides down under a stage panel
+    const k = {}; for (const [n, ph] of Object.entries(p.k || {})) { k[n] = tOf(ph, t0 - 0.01, n === "strike"); if (k[n] == null) throw new Error(`${SLUG} ${p.name}: "${ph}" not said`); }
+    const r = SCENES[p.name]({ id, t, e, k, x: p.x || {}, hand: HAND.replace(/<\/?svg[^>]*>/g, "") });
+    r.cues.forEach((c) => { cues.push(c); evs.push(c.t); });
+    if (p.split) { SPLITS.push([t, e]);
+      html += `<div id="${id}" class="pop stage st-${r.bg} k-${r.tone}"><svg viewBox="0 0 1080 780">${r.svg}</svg></div>\n`;
+      tw += `tl.fromTo("#${id}",{y:-840,opacity:1},{y:0,opacity:1,duration:0.5,ease:"expo.out",immediateRender:false},${T(t)});tl.to("#body",{y:${S.splitY ?? 480},duration:0.5,ease:"expo.out"},${T(t)});tl.to("#shade",{opacity:0,duration:0.3},${T(t)});${p.chain ? `tl.set("#${id}",{opacity:0},${T(e + 0.7)});` : `tl.to("#${id}",{y:-780,duration:0.35,ease:"power2.inOut"},${T(e - 0.35)});tl.to("#body",{y:0,duration:0.35,ease:"power2.inOut"},${T(e - 0.35)});tl.to("#shade",{opacity:1,duration:0.35},${T(e - 0.35)});tl.set("#${id}",{opacity:0},${T(e)});`}\n`; // chain: the next stage panel drops over this one, the avatar stays down
+      cues.push({ kind: "whoosh", t: t + 0.1 });
+    } else { const sd = pos === "tr" ? 1 : -1;
+      html += `<div id="${id}" class="${cls} gl big"><svg viewBox="0 0 500 ${r.h ?? 375}">${r.svg}</svg></div>\n`;
+      tw += `tl.fromTo("#${id}",{opacity:0,x:${sd * 420},rotation:${sd * 9},scale:0.8},{opacity:1,x:0,rotation:0,scale:1,duration:0.65,ease:"back.out(1.5)",immediateRender:false},${T(t)});\n`;
+      if (!p.hold) tw += `tl.to("#${id}",{opacity:0,x:${sd * 380},rotation:${sd * 6},duration:0.3,ease:"power2.in"},${T(e - 0.3)});\n`; }
+    tw += r.tw + "\n"; e = null;
+  } else if (p.type === "chip") {
     html += `<div id="${id}" class="${cls} gl chip">${ico(p.icon)}<span>${fmt(p.text)}</span></div>\n`;
     inn(`#${id}`, t); tw += `tl.fromTo("#${id} .ic",{rotation:-25,scale:0.4},{rotation:0,scale:1,duration:0.6,ease:"back.out(3)",immediateRender:false},${T(t + 0.12)});\n`;
   } else if (p.type === "card") {
@@ -216,6 +237,7 @@ S.pops.forEach((p, k) => {
     const tp = t1 + p.text.length * step + 0.35;
     tw += `tl.fromTo("#${id} .caret",{opacity:1},{opacity:0,duration:0.3,repeat:${Math.ceil((e - t) / 0.6)},yoyo:true,ease:"steps(1)",immediateRender:false},${T(t)});\n`;
     tw += `tl.fromTo("#${id} .hand",{x:120,y:140,opacity:0},{x:0,y:0,opacity:1,duration:0.5,ease:"expo.out",immediateRender:false},${T(tp - 0.5)});tl.to("#${id} .hand",{scale:0.84,duration:0.12,yoyo:true,repeat:1},${T(tp)});tl.to("#${id} .post",{color:"${ACH}",scale:1.15,duration:0.2,yoyo:true,repeat:1},${T(tp + 0.05)});\n`;
+    if (S.capGhost) tw += `tl.to("#${id} .hand",{opacity:0,duration:0.3},${T(tp + 1.1)});\n`; // the finger leaves, so it never sits on the captions
     cues.push({ kind: "tick", t: tp });
   } else if (p.type === "stories") { // profile pic with a spinning story ring, tap, arrow down-left to Instagram's own profile pic
     const fin = !p.end && !p.dur; if (fin) e = TOTAL;
@@ -225,7 +247,7 @@ ${WIDE ? `<svg id="${id}a" class="pop parr" viewBox="0 0 400 420" fill="none" st
     inn(`#${id}`, t); const tp = t + 0.9;
     tw += `tl.fromTo("#${id} .sring",{rotation:0},{rotation:${Math.round((e - t) * 90)},duration:${T(e - t)},ease:"none",immediateRender:false},${T(t)});tl.fromTo("#${id} .badge",{scale:0},{scale:1,duration:0.4,ease:"back.out(3)",immediateRender:false},${T(t + 0.5)});\n`;
     tw += `tl.fromTo("#${id} .hand",{x:120,y:120,opacity:0},{x:0,y:0,opacity:1,duration:0.5,ease:"expo.out",immediateRender:false},${T(tp - 0.5)});\n`;
-    // ctaClean (2026-12-11, user: the CTA felt dragged): compact card, one tap on entry then one every 3 s, no breathing/shine
+    // ctaClean : compact card, one tap on entry then one every 3 s, no breathing/shine
     for (let r = tp; r < e - 0.6; r += S.ctaClean ? 3 : 1.5) tw += `tl.to("#${id} .hand",{scale:0.84,duration:0.12,yoyo:true,repeat:1},${T(r)});tl.fromTo("#${id} .ripple",{scale:0.7,opacity:0.9},{scale:1.7,opacity:0,duration:0.8,ease:"power2.out",immediateRender:false},${T(r + 0.1)});\n`;
     tw += `tl.set("#${id}a",{opacity:1},${T(t + 0.6)});tl.fromTo("#${id}a path",{attr:{"stroke-dashoffset":1}},{attr:{"stroke-dashoffset":0},duration:0.8,ease:"power2.inOut",immediateRender:false},${T(t + 0.6)});tl.fromTo("#${id}a .hd",{opacity:0},{opacity:1,duration:0.2,immediateRender:false},${T(t + 1.3)});tl.to("#${id}a",{x:${WIDE ? -14 : 6},y:${WIDE ? -14 : 12},duration:${S.ctaClean ? 0.8 : 0.5},yoyo:true,repeat:${Math.max(1, Math.floor((e - t - 1.6) / (S.ctaClean ? 0.8 : 0.5)))},ease:"sine.inOut"},${T(t + 1.5)});\n`;
     // inviting: the card breathes and a light sweeps across the glass every 2.4 s
@@ -236,7 +258,7 @@ ${WIDE ? `<svg id="${id}a" class="pop parr" viewBox="0 0 400 420" fill="none" st
     if (fin) e = null;
   }
   if (p.type === "list" && p.check) p.items.forEach((_, j) => { tw += `tl.fromTo("#${id} .l${j} .ck",{scale:0,opacity:0},{scale:1,opacity:1,duration:0.4,ease:"back.out(3)",immediateRender:false},${T(Math.max(t + 0.5 + j * 0.2, (tOf(p.items[j].at, t0) ?? t) + 0.35))});\n`; });
-  if (e != null) out(`#${id}`, e - 0.35);
+  if (e != null && !p.hold) out(`#${id}`, e - 0.35);
 });
 // full-screen cover (S.cover [{from,to,big,sub}], raw seconds): hides a gross AI glitch (foreign shot, extra hand); captions stay on top
 (S.cover || []).forEach((c, k) => {
@@ -245,11 +267,12 @@ ${WIDE ? `<svg id="${id}a" class="pop parr" viewBox="0 0 400 420" fill="none" st
   tw += `tl.fromTo("#cv${k}",{opacity:0},{opacity:1,duration:0.18,ease:"power2.out",immediateRender:false},${T(a - 0.12)});tl.fromTo("#cv${k} .cvn",{scale:0.8,filter:"blur(14px)"},{scale:1,filter:"blur(0px)",duration:0.7,ease:"expo.out",immediateRender:false},${T(a)});tl.fromTo("#cv${k} .cvr",{rotation:0},{rotation:${Math.round((b - a) * 20)},duration:${T(b - a)},ease:"none",immediateRender:false},${T(a)});tl.fromTo("#cv${k} .cvs",{opacity:0,y:16},{opacity:1,y:0,duration:0.5,ease:"expo.out",immediateRender:false},${T(a + 0.35)});tl.to("#cv${k}",{opacity:0,duration:0.2,ease:"power2.in"},${T(b - 0.08)});\n`;
 });
 // numerology (S.numer [{from,text,side}]): one glowing number held until the next one, switching sides; from = phrase or raw s
+// blur and back.out never in the same tween: the overshoot makes a negative blur, the browser drops it and each render worker shows its own old blur (flicker)
 (S.numer || []).forEach((n, k, arr) => {
   const a = n.from == null ? HEADT : tOf(n.from), b = arr[k + 1] ? tOf(arr[k + 1].from) : TOTAL;
   if (a == null || b == null) { console.log("numer skipped: " + n.from); return; }
   html += `<div id="nm${k}" class="pop num ${n.side === "r" ? "nr" : "nl"}">${esc(n.text)}</div>\n`;
-  tw += `tl.set("#nm${k}",{visibility:"hidden"},0);tl.set("#nm${k}",{visibility:"visible"},${T(a + 0.05)});tl.fromTo("#nm${k}",{opacity:0,scale:0.6,filter:"blur(12px)"},{opacity:1,scale:1,filter:"blur(0px)",duration:0.6,ease:"back.out(2)",immediateRender:false},${T(a + 0.05)});tl.fromTo("#nm${k}",{y:0},{y:-12,duration:1.4,yoyo:true,repeat:${Math.max(1, Math.floor((b - a - 1) / 1.4))},ease:"sine.inOut",immediateRender:false},${T(a + 0.6)});${b < TOTAL - 0.01 ? `tl.fromTo("#nm${k}",{opacity:1,scale:1,filter:"blur(0px)"},{opacity:0,scale:1.25,filter:"blur(10px)",duration:0.3,ease:"power2.in",immediateRender:false},${T(b - 0.3)});tl.set("#nm${k}",{visibility:"hidden"},${T(b)});` : ""}\n`;
+  tw += `tl.set("#nm${k}",{visibility:"hidden"},0);tl.set("#nm${k}",{visibility:"visible"},${T(a + 0.05)});tl.fromTo("#nm${k}",{opacity:0,filter:"blur(12px)"},{opacity:1,filter:"blur(0px)",duration:0.35,ease:"power2.out",immediateRender:false},${T(a + 0.05)});tl.fromTo("#nm${k}",{scale:0.6},{scale:1,duration:0.6,ease:"back.out(2)",immediateRender:false},${T(a + 0.05)});tl.fromTo("#nm${k}",{y:0},{y:-12,duration:1.4,yoyo:true,repeat:${Math.max(1, Math.floor((b - a - 1) / 1.4))},ease:"sine.inOut",immediateRender:false},${T(a + 0.6)});${b < TOTAL - 0.01 ? `tl.fromTo("#nm${k}",{opacity:1,scale:1,filter:"blur(0px)"},{opacity:0,scale:1.25,filter:"blur(10px)",duration:0.3,ease:"power2.in",immediateRender:false},${T(b - 0.3)});tl.set("#nm${k}",{visibility:"hidden"},${T(b)});` : ""}\n`;
 });
 { const ev = [...new Set(evs.concat(TOTAL))].sort((a, b) => a - b);
   ev.slice(1).forEach((x, i) => { if (x - ev[i] > 5) console.log(`GAP ${ev[i].toFixed(1)}-${x.toFixed(1)}: "${words.filter((w) => w.start > ev[i] && w.start < x).map((w) => w.text).join(" ")}"`); }); }
@@ -282,48 +305,73 @@ if (S.attn) {
   cues.push({ kind: "hit", t: 0.06 }, { kind: "sting", t: 0.3 }, { kind: "riser", t: TRN }, { kind: "whoosh", t: TRN });
   tw += `tl.fromTo("#head .ser",{textShadow:"0 0 60px rgba(var(--acr),1),0 0 24px rgba(var(--acr),.9)"},{textShadow:"0 0 26px rgba(var(--acr),.55),0 4px 30px rgba(0,0,0,.45)",duration:1.2,ease:"power2.out",immediateRender:false},0.06);\n`;
   tw += `tl.fromTo("#body",{scale:1},{scale:1.06,duration:${T(TRN)},ease:"none",immediateRender:false},0);\n`;
-  if (S.hook) { html += `<div id="flash"></div>\n`;
+  if (S.hook) { html += `<div id="flash"></div>\n`; tw += `tl.set("#shade",{opacity:0},0);tl.to("#shade",{opacity:1,duration:0.4},${T(TRN)});\n`;
     tw += `tl.fromTo("#flash",{opacity:0},{opacity:0.85,duration:0.12,ease:"power2.out",immediateRender:false},${T(TRN - 0.1)});tl.to("#flash",{opacity:0,duration:0.45,ease:"power2.out"},${T(TRN + 0.02)});\n`;
     tw += `tl.fromTo("#body",{scale:1.12,filter:"blur(8px)"},{scale:1,filter:"blur(0px)",duration:0.5,ease:"expo.out",immediateRender:false},${T(TRN)});\n`;
   } else tw += `tl.to("#body",{scale:1,duration:0.6,ease:"expo.out"},${T(TRN)});\n`;
 }
 
+// ---------- zooms (S.zooms [{at, dur=2.5, scale=1.12, slow, origin}]): punch-in on a spoken phrase, hold, ease back out = rhythm on a static talking head ----------
+// slow: true = gentle push over the whole stretch instead of a punch. Keep them after the headline (attn push owns 0..TRN).
+(S.zooms || []).forEach((z) => {
+  const a = tOf(z.at); if (a == null) { console.log("zoom skipped: " + z.at); return; }
+  const b = Math.min(TOTAL - 0.05, a + (z.dur ?? 2.5)), sc = z.scale ?? 1.12;
+  tw += `tl.set("#body",{transformOrigin:"${z.origin ?? "50% 30%"}"},${T(a)});tl.to("#body",{scale:${sc},duration:${z.slow ? T(Math.max(0.6, b - a - 0.5)) : 0.35},ease:"${z.slow ? "sine.inOut" : "expo.out"}"},${T(a)});tl.to("#body",{scale:1,duration:0.5,ease:"expo.inOut"},${T(b - 0.5)});\n`;
+  if (!z.slow) cues.push({ kind: "whoosh", t: a });
+  evs.push(a); // a zoom is a visual beat: counts for the GAP check
+});
+
 // ---------- captions: Editorial serif (white Inter + key word in white serif italic), word blur-up ----------
 const ACC = new Set((S.accent || []).map(norm));
 const groups = []; let g = [];
-words.forEach((w, i) => { g.push(w); const nx = words[i + 1]; const len = g.map((x) => x.text).join(" ").length; if (/[.,?!]$/.test(w.text) || g.length >= 4 || len > 19 || !nx || nx.start - w.end > 0.3) { groups.push(g); g = []; } });
-const caps = groups.map((gr, i, arr) => {
+// S.capGhost: the whole line is already on screen, dimmed; each word lights up when it is spoken
+const inSplit = (x) => SPLITS.find(([a, b]) => x > a - 0.02 && x < b - 0.15);
+if (S.capGhost) words.forEach((w) => { w.text = w.text.replace(/["“”]/g, ""); });
+if (S.capGhost) words.forEach((w, i) => { g.push(w); const nx = words[i + 1], len = g.map((x) => x.text).join(" ").length;
+  const rest = []; for (let j = i + 1; j < words.length; j++) { rest.push(words[j].text); if (/[.?!]$/.test(words[j].text)) break; } // a leftover word or two stays with its line
+  if (nx && !/[.?!]$/.test(w.text) && rest.join(" ").length <= 13 && len + rest.join(" ").length < (inSplit(w.start) ? 38 : 52) && inSplit(nx.start) === inSplit(w.start)) return;
+  if (/[.?!]$/.test(w.text) || !nx || len + nx.text.length > (inSplit(w.start) ? 30 : S.capChars ?? 34) || (/[,:]$/.test(w.text) && len > 12) || inSplit(nx.start) !== inSplit(w.start)) {
+    const back = []; // a line never ends on a loose connector ("...viernes y"): it opens the next one
+    if (nx && !/[.?!,:]$/.test(w.text) && inSplit(nx.start) === inSplit(w.start)) while (g.length > 2 && /^(y|e|o|que|de|del|la|el|los|las|un|una|en|a|al|con|por|para|porque|pero|no|si|se|te|le|lo|me|mi|mis|tu|tus|su|sus|más|muy|tan|ya|cada|este|esta|es|está|ha|\d+|and|or|but|because|that|the|an|to|of|in|at|for|with|if|it|is|are|was|were|who|has|will|so|all|my|your|this|very|there['’]s|you|you['’]ll|you['’]re|i|i['’]m|a)$/i.test(g.at(-1).text)) back.unshift(g.pop());
+    groups.push(g); g = back; } });
+else words.forEach((w, i) => { g.push(w); const nx = words[i + 1]; const len = g.map((x) => x.text).join(" ").length; if (/[.,?!]$/.test(w.text) || g.length >= 4 || len > 19 || !nx || nx.start - w.end > 0.3) { groups.push(g); g = []; } });
+const caps = (S.noCaps ? [] : groups).map((gr, i, arr) => {
   const st = gr[0].start - 0.05, nx = arr[i + 1] ? arr[i + 1][0].start - 0.05 : TOTAL, en = Math.min(nx, gr.at(-1).end + 0.6);
+  if (S.capGhost) { const pv = arr[i - 1], sp = inSplit(gr[0].start), edge = (h, x) => { const q = inSplit(x[0].start), o = inSplit(h[0].start); return q && q !== o ? q[0] + 0.12 : Math.min(x[0].start - 0.05, h.at(-1).end + 0.08); }; // next line comes up as soon as the last one is said
+    const a = pv ? edge(pv, gr) : S.hook ?? 0, b0 = arr[i + 1] ? edge(gr, arr[i + 1]) : TOTAL, b = sp && arr[i + 1] && !inSplit(arr[i + 1][0].start) ? Math.min(b0, sp[1] - 0.25) : b0; // leaves with the panel
+    return { id: `c${i}`, up: !!sp, st: a, dur: b - a, ws: gr.map((w, j) => ({ id: `c${i}w${j}`, t: w.start, txt: esc(w.text.replace(j < gr.length - 1 ? /[.!;]+$/ : /[.,!;:]+$/, "")), acc: ACC.has(norm(w.text)), tn: ACC.has(norm(w.text)) ? toneOf(w.text) : null })) }; }
   return { id: `c${i}`, st, dur: en - st, ws: gr.map((w, j) => ({ id: `c${i}w${j}`, t: w.start, txt: esc(w.text.replace(/[.,!;:]+$/, "")), acc: ACC.has(norm(w.text)), tn: ACC.has(norm(w.text)) ? toneOf(w.text) : null })) };
 }).filter((c) => c.dur > 0.1);
 fs.writeFileSync(P + "/compositions/caps.html", `<template>
 <style>#root{position:absolute;inset:0;} .cg{position:absolute;left:0;top:${S.capTop ?? (WIDE ? 880 : 1385)}px;width:${VW}px;padding:0 ${S.capPadR ?? S.capPad ?? (WIDE ? 220 : 60)}px 0 ${S.capPadL ?? S.capPad ?? (WIDE ? 220 : 60)}px;text-align:center;}
-.cw{display:inline-block;margin:0 .13em;font:600 ${WIDE ? 80 : 64}px Inter;letter-spacing:-.01em;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.6),0 0 3px rgba(0,0,0,.45);}
-.cw.a{font:italic 400 ${WIDE ? 118 : 94}px 'Instrument Serif';letter-spacing:0;}
-${Object.entries(TONES).map(([k, [h, r]]) => `.cw.k-${k}{color:${h};text-shadow:0 0 26px rgba(${r},.55),0 3px 18px rgba(0,0,0,.6);}`).join("")}</style>
+.cw{display:inline-block;margin:0 .13em;font:600 ${S.capSize ?? (WIDE ? 80 : 64)}px Inter;letter-spacing:-.01em;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.6),0 0 3px rgba(0,0,0,.45);}
+.cg.up{top:612px;padding:0 40px;} ${S.capGhost ? ".cg{line-height:1.12;text-wrap:balance;} .cw{text-shadow:0 2px 6px rgba(0,0,0,.75),0 4px 22px rgba(0,0,0,.65);}" : ""}
+.cw.a{font:italic 400 ${S.capSize ? Math.round(S.capSize * 1.47) : WIDE ? 118 : 94}px 'Instrument Serif';letter-spacing:0;}
+${Object.entries(TONES).map(([k, [h, r]]) => `.cw.k-${k}{color:${h};text-shadow:0 0 26px rgba(${r},.55),0 3px 18px rgba(0,0,0,.6);}`).join("")}${S.capCss ?? ""}</style>
 <div id="root" data-composition-id="caps" data-width="${VW}" data-height="${VH}">
-${caps.map((c) => `<div id="${c.id}" class="clip cg" data-start="${T(c.st)}" data-duration="${T(c.dur)}">${c.ws.map((w) => `<span class="cw${w.acc ? " a" : ""}${w.tn ? " k-" + w.tn : ""}" id="${w.id}">${w.txt}</span>`).join("")}</div>`).join("\n")}
+${caps.map((c) => `<div id="${c.id}" class="clip cg${c.up ? " up" : ""}" data-start="${T(c.st)}" data-duration="${T(c.dur)}">${c.ws.map((w) => `<span class="cw${w.acc ? " a" : ""}${w.tn ? " k-" + w.tn : ""}" id="${w.id}">${w.txt}</span>`).join("")}</div>`).join("\n")}
 </div><script>const tl = gsap.timeline({ paused: true });
-${caps.map((c) => c.ws.map((w) => `tl.fromTo("#${w.id}",{opacity:0,y:24,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.4,ease:"expo.out"},${T(Math.max(c.st, w.t - 0.04))});`).join("")).join("\n")}
+${S.capGhost ? caps.map((c) => `tl.fromTo("#${c.ws.map((w) => w.id).join(",#")}",{opacity:0},{opacity:${S.capDim ?? 0.42},duration:0.16,ease:"none",immediateRender:false},${T(c.st)});` + c.ws.map((w) => `tl.to("#${w.id}",{opacity:1,duration:0.14,ease:"power1.out"},${T(Math.max(c.st + 0.17, w.t - 0.03))});tl.fromTo("#${w.id}",{scale:1},{scale:${(1 + Math.min(0.07, 0.2 / w.txt.length)).toFixed(3)},duration:0.12,yoyo:true,repeat:1,ease:"sine.inOut",immediateRender:false},${T(Math.max(c.st + 0.17, w.t - 0.03))});`).join("")).join("\n") : caps.map((c) => c.ws.map((w) => `tl.fromTo("#${w.id}",{opacity:0,y:24,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.4,ease:"expo.out"},${T(Math.max(c.st, w.t - 0.04))});`).join("")).join("\n")}
 tl.set({}, {}, ${TOTAL}); window.__timelines["caps"] = tl;</script></template>`);
 
 // ---------- audio: voice + music bed + soft pops/ticks ----------
 ff(["-hide_banner", "-y", "-i", BODY, "-vn", "-ac", "1", "-ar", "48000", P + "/assets/voice.wav"]);
 const getI = (txt) => { const m = txt.match(/"input_i"\s*:\s*"(-?[\d.]+)"/); return m ? +m[1] : null; };
 const voI = getI(ff(["-hide_banner", "-i", P + "/assets/voice.wav", "-af", "loudnorm=print_format=json", "-f", "null", "-"]));
-const muI = getI(ff(["-hide_banner", "-ss", String(S.musicStart ?? 0), "-t", String(TOTAL + 1), "-i", MUSIC, "-af", "loudnorm=print_format=json", "-f", "null", "-"]));
-const loops = Math.max(0, Math.ceil((TOTAL + 1 + (S.musicStart ?? 0)) / ffp(MUSIC)) - 1);
-ff(["-hide_banner", "-y", "-stream_loop", String(loops), "-ss", String(S.musicStart ?? 0), "-i", MUSIC, "-t", String(TOTAL + 0.5), "-af", `volume=${(voI - (S.musicDb ?? 18) - muI).toFixed(2)}dB,${S.attn ? `volume='if(between(t,${T(TRN - 0.45)},${T(TRN)}),1-0.65*(t-${T(TRN - 0.45)})/0.45,1)':eval=frame,` : ""}afade=t=in:d=0.6,afade=t=out:st=${(TOTAL - 1.8).toFixed(2)}:d=1.8`, "-ar", "48000", "-ac", "2", P + "/assets/music.wav"]);
+const muI = getI(ff(["-hide_banner", "-ss", String(S.musicStart ?? 0), "-t", String(TOTAL + 1 - (S.musicAt ?? 0)), "-i", MUSIC, "-af", "loudnorm=print_format=json", "-f", "null", "-"]));
+const loops = Math.max(0, Math.ceil((TOTAL + 1 + (S.musicStart ?? 0)) / ffp(MUSIC)) - 1), MA = S.musicAt ?? 0; // musicAt: the hook has its own soundtrack, our music enters at the cut to the avatar
+ff(["-hide_banner", "-y", "-stream_loop", String(loops), "-ss", String(S.musicStart ?? 0), "-i", MUSIC, "-t", String(TOTAL + 0.5 - MA), "-af", `volume=${(voI - (S.musicDb ?? 18) - muI).toFixed(2)}dB,${S.attn && !MA ? `volume='if(between(t,${T(TRN - 0.45)},${T(TRN)}),1-0.65*(t-${T(TRN - 0.45)})/0.45,1)':eval=frame,` : ""}afade=t=in:d=0.6,afade=t=out:st=${(TOTAL - MA - 1.8).toFixed(2)}:d=1.8${MA ? `,adelay=${Math.round(MA * 1000)}:all=1` : ""}`, "-ar", "48000", "-ac", "2", P + "/assets/music.wav"]);
 const KIT = { pop: [0.0, -19.1, -19, 1.2], tick: [0.002, -17.4, -21, 1.2], hit: [0.515, -14.2, -9, 0.9], whoosh: [0.263, -17.1, -12, 1.2], riser: [2.391, -11.9, -17, 2.45], sting: [0.302, -12.2, -22, 1.9] }; // [peak s, loudness, dB vs voice, length]
 const audio = cues.sort((a, b) => a.t - b.t).map((c, i) => { const [pk, mm, rel, len] = KIT[c.kind], ms = Math.max(0, pk - c.t); fs.copyFileSync(LK + c.kind + ".wav", P + `/assets/k_${c.kind}.wav`); return `<audio id="fx${i}" class="clip" src="assets/k_${c.kind}.wav" data-start="${T(Math.max(0, c.t - pk))}"${ms ? ` data-media-start="${T(ms)}"` : ""} data-duration="${T(len - ms)}" data-track-index="${7 + (i % 3)}" data-volume="${Math.min(1, Math.pow(10, (voI + rel - mm) / 20)).toFixed(3)}"></audio>`; });
 
-const css = `*{margin:0;padding:0;box-sizing:border-box;}
+const css = SCENE_CSS + `*{margin:0;padding:0;box-sizing:border-box;}
 :root{--ac:#A8E6BE;--acr:168,230,190;} ${Object.entries(TONES).map(([k, [h, r]]) => `.k-${k}{--ac:${h};--acr:${r};}`).join("")}
 .kt.gl,.kt .gl{background:linear-gradient(140deg,rgba(var(--acr),.24),rgba(18,18,22,.5) 58%);border-color:rgba(var(--acr),.62);box-shadow:0 18px 50px rgba(0,0,0,.28),0 0 44px rgba(var(--acr),.26),inset 0 1px 0 rgba(255,255,255,.18);}
 .kt em{color:var(--ac);text-shadow:0 0 20px rgba(var(--acr),.5);} .kt.chip .ic{background:rgba(var(--acr),.2);stroke:var(--ac);} .kt .li > .ic{stroke:var(--ac);} .kt .sbig{text-shadow:0 0 30px rgba(var(--acr),.55);}
 .rg{stroke:var(--ac);} .pat polyline{stroke:var(--ac);}
 html,body{width:${VW}px;height:${VH}px;overflow:hidden;background:#000;}
 #body{position:absolute;left:0;top:0;width:${VW}px;height:${VH}px;object-fit:cover;}
+${S.grid ? `#grid{position:absolute;left:${S.grid.left ?? 168}px;top:${S.grid.top ?? 1000}px;width:${S.grid.width ?? 744}px;display:grid;grid-template-columns:repeat(${S.grid.lines[0].length},1fr);row-gap:1px;padding:26px 30px;background:#fff;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.35);} #grid span{text-align:center;font:500 ${S.grid.font ?? 29}px Poppins;color:#1d1d1f;line-height:${S.grid.lh ?? 34}px;}` : ""}
 #ov{position:absolute;left:0;top:0;width:${LW}px;height:${LH}px;transform:scale(${OK});transform-origin:0 0;}
 #flash{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.95),rgba(var(--acr),.55) 45%,rgba(0,0,0,0) 80%);z-index:40;}
 #shade{position:absolute;left:0;right:0;bottom:0;height:${WIDE ? 430 : 720}px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.42));}
@@ -383,16 +431,16 @@ ${S.popCenter ? ".tl,.tr{left:0;right:0;margin:0 auto;width:fit-content;transfor
 .cvn{position:relative;font:800 260px/1 Inter;letter-spacing:-.04em;color:#FFE9A8;text-shadow:0 0 30px rgba(255,210,94,.9),0 0 90px rgba(255,210,94,.6),0 0 160px rgba(160,90,255,.6);margin-top:-200px;}
 .cvs{position:relative;font:italic 400 76px 'Instrument Serif';color:#fff;margin-top:30px;text-align:center;} .cvs em{color:#FFD25E;}
 .num{top:${S.numTop ?? 1150}px;font:800 104px/1 Inter;letter-spacing:-.03em;color:#FFE9A8;text-shadow:0 0 18px rgba(255,210,94,.95),0 0 50px rgba(255,210,94,.6),0 0 90px rgba(160,90,255,.55);} .num.nl{left:54px;transform-origin:0 50%;} .num.nr{right:54px;transform-origin:100% 50%;}
-${S.attn && S.headTone ? "#head .ser{color:var(--ac);}" : ""}
-${WIDE ? `.tl{left:48px;top:56px;} .tr{right:48px;top:56px;} .ml{left:48px;top:330px;} .top{left:318px;top:44px;} .hl{font-size:70px;} .hl.ser{font-size:88px;} #hul{margin-top:12px;} .bot{left:318px;top:420px;} .cta{width:${LW}px;top:400px;} .parr{left:30px;top:20px;}` : ""}`;
+${S.attn && S.headTone ? "#head .ser{color:var(--ac);}" : ""}${S.headShade ? `#hshade{top:0;left:0;width:100%;height:760px;background:linear-gradient(rgba(0,0,0,${S.headShade}),rgba(0,0,0,${S.headShade}) 58%,transparent) !important;}` : ""}${POPCSS}
+${WIDE ? `.tl{left:48px;top:56px;} .tr{right:48px;top:56px;} .ml{left:48px;top:330px;} .top{left:318px;top:44px;} .hl{font-size:70px;} .hl.ser{font-size:88px;} #hul{margin-top:12px;} .bot{left:318px;top:420px;} .cta{width:${LW}px;top:400px;} .parr{left:30px;top:20px;}` : ""}${S.css ?? ""}`;
 fs.writeFileSync(P + "/index.html", `<!doctype html>
 <html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=${VW}, height=${VH}" />
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&display=block" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Poppins:wght@500;600&family=Instrument+Serif:ital@0;1&family=Montserrat:ital,wght@1,600&display=block" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
 <style>${css}</style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="${TOTAL}" data-width="${VW}" data-height="${VH}">
 <video id="body" class="clip" src="assets/body.mp4" data-start="0" data-duration="${TOTAL}" data-media-start="0" data-track-index="1" muted playsinline></video>
-<div id="shade"></div><div id="ov"><div id="hshade"></div><div id="head" class="${S.headTone ? "k-" + S.headTone : ""}">${head}</div>
+${DEFS}<div id="shade"></div><div id="ov">${S.grid ? `<div id="grid">${S.grid.lines.map((l) => [...l].map((c) => `<span>${c}</span>`).join("")).join("")}</div>` : ""}<div id="hshade"></div><div id="head" class="${S.headTone ? "k-" + S.headTone : ""}">${head}</div>
 ${html}</div>
 <div id="caps" data-composition-id="caps" data-composition-src="compositions/caps.html" data-start="0" data-duration="${TOTAL}" data-track-index="3" data-track-kind="captions" data-width="${VW}" data-height="${VH}" style="z-index:50"></div>
 <audio id="vo" class="clip" src="assets/voice.wav" data-start="0" data-track-index="4" data-volume="1"></audio>
@@ -407,7 +455,10 @@ window.__timelines["main"] = tl;
 console.log(`${SLUG}: cut ${(rawLen - acc).toFixed(1)}s of ${rawLen.toFixed(1)}s, total ${TOTAL}s, pops ${S.pops.length}, caps ${caps.length}`);
 if (RENDER) {
   const o = `${P}-render.mp4`;
-  const r = spawnSync("npx", ["hyperframes@0.9.67", "render", "--workers", "5", "--fps", "30", "--crf", "20", "-o", `"${o}"`], { cwd: P, env, encoding: "utf8", shell: true, maxBuffer: 1 << 26 });
+  // one render at a time: parallel queues oversubscribe the 8 cores (e11: 10-45 min each vs ~5 solo)
+  const LOCK = "<TOOLS>/hf-render.lock", nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+  for (let said = 0; ; nap(5000)) { try { fs.mkdirSync(LOCK); break; } catch { if (!said++) console.log("waiting for another render to finish..."); try { if (Date.now() - fs.statSync(LOCK).mtimeMs > 45 * 60e3) fs.rmSync(LOCK, { recursive: true, force: true }); } catch {} } }
+  let r; try { r = spawnSync("npx", ["hyperframes@0.9.67", "render", "--workers", process.env.HF_WORKERS ?? "5", "--fps", "30", "--crf", "20", ...(process.env.HF_FLAGS?.split(" ") ?? []), "-o", `"${o}"`], { cwd: P, env, encoding: "utf8", shell: true, maxBuffer: 1 << 26 }); } finally { fs.rmSync(LOCK, { recursive: true, force: true }); }
   if (r.status !== 0) throw new Error("render failed: " + (r.stderr || r.stdout).slice(-800));
   fs.mkdirSync(OUTDIR, { recursive: true });
   let name = NAME, k = 2; while (fs.existsSync(`${OUTDIR}/${name}.mp4`)) name = `${NAME} ${k++}`;
