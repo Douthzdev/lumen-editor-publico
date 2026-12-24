@@ -9,8 +9,8 @@ Someone asked you to install this skill, probably on a computer that has nothing
    | Windows 10/11 | os scripts só foram testados nele | - |
    | [Node.js 20+](https://nodejs.org), [Git](https://git-scm.com), [Python 3.10+](https://python.org) | motor de vídeo, comandos, corte de pausas | a pessoa |
    | FFmpeg (~120 MB) | cortar e juntar vídeo | o instalador |
-| Modelo que entende a fala (~650 MB, fica no disco do Windows) | legenda e cortes | o instalador |
-| Navegador de render (~550 MB, fica no disco do Windows) | gerar o vídeo | baixa sozinho no primeiro uso |
+   | Modelo que entende a fala (~650 MB, fica no disco do Windows) | legenda e cortes | o instalador |
+   | Navegador de render (~550 MB, fica no disco do Windows) | gerar o vídeo | baixa sozinho no primeiro uso |
    | Isolar a voz (~4 GB com placa NVIDIA, **opcional**) | só se os vídeos já vierem com música ou barulho de fundo | o instalador |
    | Músicas próprias | o repositório não inclui nenhuma | a pessoa |
    | Placa de vídeo NVIDIA (**opcional**) | mais velocidade | - |
