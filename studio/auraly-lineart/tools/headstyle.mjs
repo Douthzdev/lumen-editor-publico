@@ -1,5 +1,5 @@
 // Which headline style each video of a batch gets. The mood of the copy proposes, the batch keeps the three styles balanced
-// and an avatar only repeats a style after using the other ones. usage: headStyles("e23", [["mateo", "esperanca"], ...]) -> ["hand", ...]
+// and an avatar only repeats a style after using the other ones. usage: headStyles("e23", [["ana", "esperanca"], ...]) -> ["hand", ...]
 // hand = handwriting + red underline (intimate, faith, longing); outline = white/yellow with black outline (loud, money, urgency); box = white app box (secret, direct message)
 // A third item in an entry forces the style. Run this file alone for the self-check.
 import { pathToFileURL } from "node:url";
