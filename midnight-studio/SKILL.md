@@ -12,7 +12,7 @@ Detailed notes per topic are in `references/` (synced from Claude's memory). Rea
 
 **Skills to load first:** `required-skills.md` — always `hyperframes`, `hyperframes-core`, `hyperframes-cli`, `earshot` (+ `hyperframes-animation` for motion changes). The setup installs them all.
 
-**First run:** if this file still shows path placeholders in capitals between angle brackets, nothing is installed yet: follow `SETUP.md` of the repository (https://github.com/Douthzdev/edicao-de-videos-publico). If the person is new or asks how to start, present `references/primeiros-passos.md`. If `references/meu-padrao.md` exists, read it: it has this person's own rules (names, language, keyword, delivery) and wins over this file.
+**First run:** if this file still shows path placeholders in capitals between angle brackets, nothing is installed yet: follow `SETUP.md` of the repository (https://github.com/Douthzdev/lumen-editor-publico). If the person is new or asks how to start, present `references/primeiros-passos.md`. If `references/meu-padrao.md` exists, read it: it has this person's own rules (names, language, keyword, delivery) and wins over this file.
 
 ## 0. Ground rules (always)
 - **Keep everything in the studio folder.** Tools, caches, temp → `<TOOLS>` / `<CLAUDE_HOME>\temp`. FFmpeg `<TOOLS>\ffmpeg\bin` (prepend to PATH). Set `HYPERFRAMES_EXTRACT_CACHE_DIR=TMPDIR=TEMP=TMP=<TOOLS>/hf-frames` for renders. → `references/hyperframes-setup-on-m-drive.md`

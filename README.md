@@ -1,4 +1,4 @@
-# Edição de vídeos com o Claude (público)
+# Lumen Editor: edição de vídeos com o Claude
 
 Você coloca vídeos brutos numa pasta, pede "edita os vídeos que coloquei na pasta" e recebe Reels verticais prontos: cortes, headline, legenda, música e conferência.
 
@@ -11,7 +11,7 @@ glass pop-ups, music mix, naming and delivery.
 
 Abra o Claude Code e cole:
 
-> Instala essa skill e me ensina a usar: https://github.com/Douthzdev/edicao-de-videos-publico
+> Instala essa skill e me ensina a usar: https://github.com/Douthzdev/lumen-editor-publico
 
 O Claude mostra o que precisa, cria as pastas, instala as ferramentas e explica como começar.
 
