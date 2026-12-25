@@ -4,7 +4,7 @@
  "tones": true,
  "headTone": "red",
  "headTop": 200,
- "headShade": 0.5,
+ "headShade": 0.3,
  "slideIn": true,
  "capGhost": true,
  "accent": [
@@ -60,5 +60,5 @@
    "w": 480
   }
  ],
- "headStyle": "bold"
+ "headStyle": "hand"
 }

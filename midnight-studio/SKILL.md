@@ -19,14 +19,14 @@ Detailed notes per topic are in `references/` (synced from Claude's memory). Rea
 - **Only edit**, never rewrite the script or regenerate voice. Copy risks (fear, urgency, money promises, engagement bait, expiring dates) → keep the words verbatim, flag them briefly in the final message.
 - **Hard cuts, zero breaths/pauses** in talking heads (`tools/vad.py` + silencedetect 0.14 s @ −40 dB). → `references/no-breaths-hard-cuts.md`
 - **Remove AI glitches**: repeated sentences, garbled restarts, stage directions read aloud → `src/t_<slug>/edits.json` `{"drop":[[a,b]],"add":[…],"retext":[[t,"word"|""]]}`. Run `tools/verify/reps.py`. → `references/ai-avatar-glitch-cleanup.md`
-- **Headline** readable from frame 0, one strong persuasive line (+ key phrase on a red label), gone by ~4–5 s (or when the hook ends). On avatar edits it is alarming, red and ALWAYS at the top.
+- **Headline** readable from frame 0, one strong persuasive line (+ key phrase in the colour of the style, see section 2), gone by ~4–5 s (or when the hook ends). On avatar edits it is alarming, red and ALWAYS at the top.
 - **Finish in one go**: build → snapshot check → render → verify audio → deliver → clean intermediates. Don't stop for approval mid-way.
 - Use the HyperFrames / earshot skills automatically.
 
 ## 1. Pick the format (edit OPTIONS — offer by name)
 | Format | Tool (`auraly-lineart/tools/`) | When | Note |
 |---|---|---|---|
-| **STANDARD: bold headline + dimmed captions + one stories card** ⭐ | `overlay.mjs` + `scenes.mjs` | EVERY avatar batch, without asking, unless the user names another format | `references/glass-clean-2-scenes-ghost-captions.md` |
+| **STANDARD: headline (3 styles) + dimmed captions + one stories card** ⭐ | `overlay.mjs` + `scenes.mjs` | EVERY avatar batch, without asking, unless the user names another format | `references/glass-clean-2-scenes-ghost-captions.md` |
 | Glass Clean (base of the standard) | `overlay.mjs` | pop types, colour tones, 16:9, "pick a card" | `references/overlay-popups-format.md` |
 | Avatar batch (viral + split + glow captions) | `batch.mjs` | 4 scripts × 4 avatars | `references/avatar-batch-editor.md` |
 | Minimal headline | `minimal.mjs` | panels w/ drawn icons + face card | `references/minimal-headline-format.md` |
@@ -41,7 +41,7 @@ Detailed notes per topic are in `references/` (synced from Claude's memory). Rea
 
 ## 2. Standard avatar batch (current workflow)
 **Start from `auraly-min/scripts/_TEMPLATE-standard.json`** (with `prep_template.sh`, `build.sh`, `render.sh`, `qa.sh`). What the viewer sees:
-- **Headline** at the TOP for ~4 s, or for the whole hook: heavy white letters + the key phrase on a red label (`headStyle: "bold"`, lines between `*` go on the label). 2 lines as the rule (one white + one red), 3 at most, up to 72 px (long lines: set `.hb{font-size}` in `css`, about 1700 / letters of the longest line); it never covers the face.
+- **Headline** at the TOP for ~4 s, or for the whole hook, in one of 3 styles: `hand` handwriting + red underline, `outline` white/yellow with black outline, `box` white app box (`headStyle` in the config; the lines between `*` are the key phrase). Alternate the three in a batch: `headStyles()` in `auraly-lineart/tools/headstyle.mjs` picks by the mood of the copy (hand = hope, longing; outline = joy, money, urgency; box = secret, calm direct message). 2 lines as the rule, 3 at most; the size is automatic; it never covers the face. `bold` (white + red label) is still available.
 - **Captions** `capGhost: true`, under the chin: the line is on screen dimmed and each word lights up when spoken.
 - Slow zooms, and ONE rounded "tap my photo" stories card (`scene` / `story`) at 40-50 % of the video. No other pop-ups unless the person asks.
 - **Music**: a different song per video. `node auraly-lineart/tools/songs.mjs <batch> <slug>:<name>:<mood> ...` gives each video the next song of the music folder and starts over at the end. Level, start and loop are automatic (`music.mjs`): the loudest part sits 24 dB under the voice. Leave `musicDb` and `musicStart` out.

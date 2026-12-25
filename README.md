@@ -39,6 +39,7 @@ By hand (Windows): `node setup.mjs "D:/MidnightStudio" --install`, then read
 |---|---|
 | `studio/auraly-lineart/tools/overlay.mjs` | **Glass Clean**, the main format: footage untouched, dark-glass pop-ups, captions (dimmed, lighting up per word), headline, music |
 | `studio/auraly-lineart/tools/scenes.mjs` | illustrated pop-ups used by `overlay.mjs` (`type: "scene"`) |
+| `studio/auraly-lineart/tools/headstyle.mjs` | picks one of the 3 headline styles per video and alternates them |
 | `studio/auraly-lineart/tools/music.mjs`, `songs.mjs` | music: level under the voice, start and loop; queue that gives each video the next song |
 | `studio/auraly-lineart/tools/vad.py` | hard cuts: removes pauses, breaths and gasps |
 | `studio/auraly-lineart/tools/verify/` | checks: repeated lines (`reps.py`), voice diff |

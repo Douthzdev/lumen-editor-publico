@@ -282,8 +282,12 @@ ${WIDE ? `<svg id="${id}a" class="pop parr" viewBox="0 0 400 420" fill="none" st
 
 // headline: readable at frame 0 (only a tiny settle), gone at HEADT
 const TRN = S.hook || HEADT; // hook -> body moment (or headline exit when there is no b-roll hook)
-const HB = S.headStyle === "bold"; // heavy letters, *lines* on a red label: the default look
-let head = S.head.map((ln, i) => HB ? `<div class="hb${ln.startsWith("*") ? " key" : ""}"><span id="hb${i}">${esc(ln.replace(/\*/g, ""))}</span></div>` : `<div class="hl${ln.startsWith("*") ? " ser" : ""}">${esc(ln.replace(/\*/g, ""))}</div>`).join("") + (HB ? "" : `<div id="hul"></div>`);
+// S.headStyle: hand (handwriting + red underline) | outline (white / yellow, black outline) | box (white app box) are the standard; bold = heavy letters on a red label. *lines* = key phrase. 2 lines, 3 at most
+const HSZ = { hand: [88, 0.37], outline: [68, 0.51], box: [62, 0.51], bold: [72, 0.55] }, HB = HSZ[S.headStyle]; // largest size, average letter width: the longest line always fits
+if (S.headStyle && !HB) throw new Error("unknown headStyle: " + S.headStyle);
+const HFS = HB && Math.min(HB[0], 940 / (HB[1] * Math.max(...S.head.map((l) => l.length)))).toFixed(0);
+const HLINE = S.headStyle === "hand" ? `<svg id="hbu" viewBox="0 0 400 30" preserveAspectRatio="none"><path d="M4 17 C90 5 210 6 396 12 C300 13 190 17 120 25" fill="none" stroke="#FF2B3F" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>` : "";
+let head = S.head.map((ln, i) => HB ? `<div class="hb${ln.startsWith("*") ? " key" : ""}"><span id="hb${i}">${esc(ln.replace(/\*/g, ""))}${i === S.head.length - 1 ? HLINE : ""}</span></div>` : `<div class="hl${ln.startsWith("*") ? " ser" : ""}">${esc(ln.replace(/\*/g, ""))}</div>`).join("") + (HB ? "" : `<div id="hul"></div>`); if (HB) head = `<div class="hw h-${S.headStyle}">${head}</div>`;
 let headTop = S.headTop ?? (WIDE ? 26 : 175);
 if (PK) { // numbers ride the tracked card centres (0.1 s samples) and burst away just before each card moves
   const a = PK[0], fz = Math.round(Math.min(a.L[2], a.R[2]) * 0.66), G = S.pick.glow ?? "255,79,176";
@@ -301,7 +305,7 @@ if (PK) { // numbers ride the tracked card centres (0.1 s samples) and burst awa
   cues.push({ kind: "tick", t: pickEnd.R - 0.15 });
 } else {
   tw += `tl.fromTo("#head",{scale:${S.attn ? 1.1 : 1.04}},{scale:1,duration:${S.attn ? 0.7 : 0.6},ease:"${S.attn ? "back.out(1.6)" : "expo.out"}"},0);${S.attn ? "" : `tl.fromTo("#head .ser",{opacity:0.0,y:10},{opacity:1,y:0,duration:0.3,ease:"expo.out"},0);`}\n`;
-  tw += `${HB ? S.head.map((ln, i) => ln.startsWith("*") ? `tl.fromTo("#hb${i}",{scale:1},{scale:1.07,duration:0.16,yoyo:true,repeat:1,ease:"sine.inOut",immediateRender:false},${T(0.75 + i * 0.08)});` : "").join("") : `tl.fromTo("#hul",{scaleX:0},{scaleX:1,duration:0.7,ease:"expo.inOut"},0.25);`}tl.to("#head,#hshade",{opacity:0,y:-30,filter:"blur(10px)",duration:0.45,ease:"power2.in"},${T(HEADT - 0.45)});\n`;
+  tw += `${HLINE ? `tl.fromTo("#hbu",{scaleX:0,transformOrigin:"0% 50%"},{scaleX:1,duration:0.45,ease:"power2.inOut"},0.3);` : HB ? S.head.map((ln, i) => ln.startsWith("*") ? `tl.fromTo("#hb${i}",{scale:1},{scale:1.07,duration:0.16,yoyo:true,repeat:1,ease:"sine.inOut",immediateRender:false},${T(0.75 + i * 0.08)});` : "").join("") : `tl.fromTo("#hul",{scaleX:0},{scaleX:1,duration:0.7,ease:"expo.inOut"},0.25);`}tl.to("#head,#hshade",{opacity:0,y:-30,filter:"blur(10px)",duration:0.45,ease:"power2.in"},${T(HEADT - 0.45)});\n`;
 }
 
 // ---------- attention package for the first seconds (S.attn): sub hit + headline glow at 0, slow push-in, riser into the hook->body cut, flash + punch-out + impact on it ----------
@@ -384,11 +388,14 @@ ${S.grid ? `#grid{position:absolute;left:${S.grid.left ?? 168}px;top:${S.grid.to
 .pk{font:800 ${S.pick?.size ?? 86}px Inter;letter-spacing:-.02em;color:#fff;-webkit-text-stroke:6px #121214;paint-order:stroke fill;text-shadow:0 4px 22px rgba(0,0,0,.5);}
 .pkn{position:absolute;left:0;top:0;width:400px;height:400px;margin:-200px 0 0 -200px;display:flex;align-items:center;justify-content:center;font-family:Inter;font-weight:800;line-height:1;color:#fff;}
 #pkc{position:absolute;left:64px;top:${S.pick?.cornerTop ?? 420}px;font:800 92px Inter;letter-spacing:-.02em;color:#fff;}
-${PK ? "#hshade{display:none;}" : ""}
+${PK || (HB && !S.headShade) ? "#hshade{display:none;}" : ""}
 .hl{font:800 92px Inter;letter-spacing:-.035em;line-height:1.02;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.45);}
 .hl.ser{font:italic 400 112px 'Instrument Serif';letter-spacing:-.005em;color:#fff;margin-top:2px;}
-.hb{font:900 72px Montserrat;letter-spacing:-.035em;line-height:1.08;color:#fff;text-shadow:0 5px 0 rgba(0,0,0,.35),0 6px 30px rgba(0,0,0,.6);}
-.hb span{display:inline-block;} .hb.key span{background:#E3122B;border-radius:.21em;padding:.02em .29em .08em;margin-top:.08em;text-shadow:none;box-shadow:0 10px 34px rgba(0,0,0,.4);}
+.hb{white-space:nowrap;} .h-bold .hb{font:900 ${HFS}px Montserrat;letter-spacing:-.035em;line-height:1.08;color:#fff;text-shadow:0 5px 0 rgba(0,0,0,.35),0 6px 30px rgba(0,0,0,.6);}
+.hb span{display:inline-block;} .h-bold .key span{background:#E3122B;border-radius:.21em;padding:.02em .29em .08em;margin-top:.08em;text-shadow:none;box-shadow:0 10px 34px rgba(0,0,0,.4);}
+.h-box .hb{font:700 ${HFS}px 'TikTok Sans';letter-spacing:-.01em;line-height:1;} .h-box span{background:#fff;color:#111;padding:.2em .42em .24em;border-radius:.3em;} .h-box .key{margin-top:-.06em;} .h-box .key span{color:#E3122B;}
+.h-outline .hb{font:800 ${HFS}px 'TikTok Sans';letter-spacing:-.01em;line-height:1.16;color:#fff;} .h-outline span{-webkit-text-stroke:.22em #000;paint-order:stroke fill;stroke-linejoin:round;} .h-outline .key span{color:#FFE14A;}
+.h-hand{transform:rotate(-2deg);} .h-hand .hb{font:400 ${HFS}px 'Caveat Brush';line-height:1.02;color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.75),0 0 34px rgba(0,0,0,.55);} .h-hand span{position:relative;} #hbu{position:absolute;left:-2%;bottom:-24px;width:104%;height:30px;overflow:visible;}
 #hul{width:170px;height:4px;margin:20px auto 0;border-radius:2px;background:var(--ac);box-shadow:0 0 18px rgba(var(--acr),.8);}
 .pop{position:absolute;opacity:0;}
 .gl{background:rgba(18,18,22,.46);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border:1.5px solid rgba(255,255,255,.28);box-shadow:0 18px 50px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.18);color:#fff;font-family:Inter;}
@@ -441,7 +448,7 @@ ${S.attn && S.headTone ? "#head .ser{color:var(--ac);}" : ""}${S.headShade ? `#h
 ${WIDE ? `.tl{left:48px;top:56px;} .tr{right:48px;top:56px;} .ml{left:48px;top:330px;} .top{left:318px;top:44px;} .hl{font-size:70px;} .hl.ser{font-size:88px;} #hul{margin-top:12px;} .bot{left:318px;top:420px;} .cta{width:${LW}px;top:400px;} .parr{left:30px;top:20px;}` : ""}${S.css ?? ""}`;
 fs.writeFileSync(P + "/index.html", `<!doctype html>
 <html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=${VW}, height=${VH}" />
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Poppins:wght@500;600&family=Instrument+Serif:ital@0;1&family=Montserrat:ital,wght@1,600&display=block" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Poppins:wght@500;600&family=Instrument+Serif:ital@0;1&family=Montserrat:ital,wght@1,600&family=TikTok+Sans:wght@700;800&family=Caveat+Brush&display=block" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
 <style>${css}</style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="${TOTAL}" data-width="${VW}" data-height="${VH}">
