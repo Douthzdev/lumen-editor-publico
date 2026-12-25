@@ -10,3 +10,4 @@ cd "$R/src" && ffmpeg -nostdin -v error -y -i "qa_$S.wav" -ac 1 -ar 16000 "qa16_
 <TOOLS>/kokoro-venv/Scripts/python.exe -B "$V/vdiff.py" "t_$S" "t_qa_$S/transcript.json" 2>&1 | head -14
 rm -f "qa_$S.wav" "qa16_$S.wav"; rm -rf "${R:?}/src/t_qa_$S"
 ffmpeg -nostdin -hide_banner -i "<WORK_DIR>/VIDEOS EDITADOS/$2.mp4" -af loudnorm=print_format=json -f null - 2>&1 | grep -E '"input_i"' | tr -d ' ,"' | sed 's/^/  LUFS /'
+node "$V/musiccheck.mjs" "$P/assets/voice.wav" "$P/assets/music.wav"

@@ -27,16 +27,15 @@ The originals are never changed, moved or deleted.
 
 ## O que é feito em cada vídeo
 1. Junta o hook, corta pausas, respirações e repetições.
-2. Headline no topo nos primeiros segundos.
+2. Headline forte no topo nos primeiros segundos: letra grossa e a frase-chave em destaque vermelho.
 3. Legenda apagada que acende palavra por palavra.
-4. Avisos pequenos na lateral, zoom e 1 a 3 desenhos animados por vídeo.
-5. A palavra-chave fica fixa na tela depois que é falada, e o final chama para os stories.
-6. Uma música diferente em cada vídeo, baixa, embaixo da voz.
+4. Zoom suave e um único cartão no meio do vídeo chamando para os stories.
+5. Uma música diferente em cada vídeo, em fila, sempre baixa, embaixo da voz.
 
 ## Padrão de entrega
 - `VIDEOS EDITADOS/Personagem.mp4`, `Personagem 2.mp4`, `Personagem 3.mp4` (na ordem dos vídeos). Nunca substitui um arquivo que já existe.
 - Se a fala cita uma data: `Personagem 2 (data 25-12).mp4`; vários dias: `Personagem 2 (data 17 a 19-12).mp4`.
-- 1080x1920, 30 quadros por segundo, volume em torno de -15 LUFS.
+- 1080x1920, 30 quadros por segundo, volume em torno de -16 LUFS.
 - Antes de entregar, o Claude confere pausas, palavras, volume e as imagens do vídeo.
 - `references/meu-padrao.md`, when it exists, has this person's own rules and wins over the ones above.
 

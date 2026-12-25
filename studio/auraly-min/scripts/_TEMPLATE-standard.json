@@ -2,39 +2,30 @@
  "silDb": -35,
  "attn": true,
  "tones": true,
- "musicDb": 19,
  "headTone": "red",
  "headTop": 130,
  "headShade": 0.5,
  "slideIn": true,
- "popSide": 28,
  "capGhost": true,
- "numTop": 205,
- "ui": {
-  "ph": "Comment…",
-  "post": "↑"
- },
  "accent": [
   "plan",
   "morning",
   "ready"
  ],
- "headDur": 3.6,
+ "headDur": 4,
  "head": [
-  "Your first line…",
-  "*your second line*"
+  "Your first",
+  "line…",
+  "*your key phrase*"
  ],
- "splitY": 420,
  "pfpCrop": "520:520:280:480",
  "music": "<MUSIC_DIR>/your-track.mp3",
- "musicStart": 0,
- "popTop": 1015,
  "capSize": 60,
  "capPadL": 60,
  "capPadR": 60,
  "capChars": 34,
- "capTop": 1410,
- "css": "#shade{top:1102px;bottom:auto;height:740px;background:radial-gradient(ellipse 74% 50% at 50% 50%,rgba(0,0,0,0.340) 0%,rgba(0,0,0,0.292) 32%,rgba(0,0,0,0.177) 58%,rgba(0,0,0,0.061) 80%,rgba(0,0,0,0.000) 100%);}.gl{background:rgba(16,16,20,.62);}.kt.gl,.kt .gl{background:linear-gradient(140deg,rgba(var(--acr),.26),rgba(16,16,20,.68) 52%);}.pop.k-red{--ac:#FF8488;}.num{color:#FFDC73;text-shadow:0 0 4px rgba(70,38,0,.95),0 3px 14px rgba(45,22,0,.8),0 0 34px rgba(255,200,70,.8),0 0 80px rgba(255,180,40,.45);}.chip{gap:14px;padding:20px 30px 20px 20px;}.chip .ic{width:1.3em;height:1.3em;padding:.24em;}.cbar{gap:16px;padding:18px 24px 18px 16px;}.cbar .cin{font-size:48px;}.cbar .ph{font-size:42px;}",
+ "capTop": 1165,
+ "css": "#shade{top:857px;bottom:auto;height:740px;background:radial-gradient(ellipse 76% 50% at 50% 50%,rgba(0,0,0,.44) 0%,rgba(0,0,0,.38) 32%,rgba(0,0,0,.23) 58%,rgba(0,0,0,.08) 80%,transparent 100%);}.gl{background:rgba(16,16,20,.62);}",
  "capCss": ".cw.a{margin-left:.2em;}",
  "zooms": [
   {
@@ -49,106 +40,26 @@
    "scale": 1.08,
    "dur": 3,
    "slow": true
-  },
-  {
-   "origin": "50% 47%",
-   "at": "comment ready",
-   "scale": 1.12,
-   "dur": 3
   }
  ],
  "pops": [
   {
-   "type": "chip",
-   "at": "second phrase",
-   "icon": "bell",
-   "text": "*Side* chip",
-   "dur": 3,
-   "tone": "red",
-   "pos": "tr",
-   "top": 1049
-  },
-  {
-   "type": "chip",
-   "at": "third phrase",
-   "icon": "eye",
-   "text": "Another *chip*",
-   "dur": 2.28,
-   "tone": "gold",
-   "pos": "tr",
-   "top": 1049
-  },
-  {
    "type": "scene",
-   "name": "wake",
-   "at": "tomorrow morning when",
-   "k": {
-    "phone": "check your",
-    "news": "good news"
-   },
-   "x": {
-    "day": "tomorrow",
-    "news": "Good news",
-    "you": "for you"
-   },
-   "split": true,
-   "pos": "stage",
-   "dur": 7
-  },
-  {
-   "type": "comment",
-   "at": "comment ready",
-   "text": "Ready",
-   "hold": true,
-   "tone": "green",
-   "top": 1246,
-   "left": 597,
-   "w": 455,
-   "pos": "bot"
-  },
-  {
-   "type": "chip",
-   "at": "save this video",
-   "icon": "save",
-   "text": "*Save* this",
-   "dur": 3,
-   "tone": "gold",
-   "pos": "tr",
-   "top": 1049
-  },
-  {
-   "type": "scene",
-   "name": "tap",
-   "at": "tap my photo",
+   "name": "story",
+   "at": "a sentence spoken at 40-50%",
+   "dur": 4.8,
    "k": {},
    "x": {
     "a": "Tap my",
     "b": "photo",
-    "c": "see my stories",
+    "c": "to see my stories",
     "badge": "NEW"
    },
-   "hold": true,
    "tone": "pink",
-   "pos": "tr",
-   "top": 1015,
-   "w": 455
+   "pos": "tl",
+   "top": 1330,
+   "w": 480
   }
  ],
- "numer": [
-  {
-   "from": 5,
-   "text": "111",
-   "side": "r"
-  },
-  {
-   "from": 15,
-   "text": "222",
-   "side": "r"
-  },
-  {
-   "from": "comment ready",
-   "text": "",
-   "side": "r"
-  }
- ]
+ "headStyle": "bold"
 }

@@ -12,21 +12,21 @@ Detailed notes per topic are in `references/` (synced from Claude's memory). Rea
 
 **Skills to load first:** `required-skills.md` — always `hyperframes`, `hyperframes-core`, `hyperframes-cli`, `earshot` (+ `hyperframes-animation` for motion changes). The setup installs them all.
 
-**First run:** if this file still shows path placeholders in capitals between angle brackets, nothing is installed yet: follow `SETUP.md` of the repository (https://github.com/Douthzdev/midnight-studio-skill). If the person is new or asks how to start, present `references/primeiros-passos.md`. If `references/meu-padrao.md` exists, read it: it has this person's own rules (names, language, keyword, delivery) and wins over this file.
+**First run:** if this file still shows path placeholders in capitals between angle brackets, nothing is installed yet: follow `SETUP.md` of the repository (https://github.com/Douthzdev/edicao-de-videos-publico). If the person is new or asks how to start, present `references/primeiros-passos.md`. If `references/meu-padrao.md` exists, read it: it has this person's own rules (names, language, keyword, delivery) and wins over this file.
 
 ## 0. Ground rules (always)
 - **Keep everything in the studio folder.** Tools, caches, temp → `<TOOLS>` / `<CLAUDE_HOME>\temp`. FFmpeg `<TOOLS>\ffmpeg\bin` (prepend to PATH). Set `HYPERFRAMES_EXTRACT_CACHE_DIR=TMPDIR=TEMP=TMP=<TOOLS>/hf-frames` for renders. → `references/hyperframes-setup-on-m-drive.md`
 - **Only edit**, never rewrite the script or regenerate voice. Copy risks (fear, urgency, money promises, engagement bait, expiring dates) → keep the words verbatim, flag them briefly in the final message.
 - **Hard cuts, zero breaths/pauses** in talking heads (`tools/vad.py` + silencedetect 0.14 s @ −40 dB). → `references/no-breaths-hard-cuts.md`
 - **Remove AI glitches**: repeated sentences, garbled restarts, stage directions read aloud → `src/t_<slug>/edits.json` `{"drop":[[a,b]],"add":[…],"retext":[[t,"word"|""]]}`. Run `tools/verify/reps.py`. → `references/ai-avatar-glitch-cleanup.md`
-- **Headline** readable from frame 0, one strong persuasive line (+ serif italic second line), gone by ~4–5 s (or when the hook ends). On avatar edits it is alarming, red and ALWAYS at the top.
+- **Headline** readable from frame 0, one strong persuasive line (+ key phrase on a red label), gone by ~4–5 s (or when the hook ends). On avatar edits it is alarming, red and ALWAYS at the top.
 - **Finish in one go**: build → snapshot check → render → verify audio → deliver → clean intermediates. Don't stop for approval mid-way.
 - Use the HyperFrames / earshot skills automatically.
 
 ## 1. Pick the format (edit OPTIONS — offer by name)
 | Format | Tool (`auraly-lineart/tools/`) | When | Note |
 |---|---|---|---|
-| **STANDARD: Glass Clean + dimmed captions** ⭐ | `overlay.mjs` + `scenes.mjs` | EVERY avatar batch, without asking, unless the user names another format | `references/glass-clean-2-scenes-ghost-captions.md` |
+| **STANDARD: bold headline + dimmed captions + one stories card** ⭐ | `overlay.mjs` + `scenes.mjs` | EVERY avatar batch, without asking, unless the user names another format | `references/glass-clean-2-scenes-ghost-captions.md` |
 | Glass Clean (base of the standard) | `overlay.mjs` | pop types, colour tones, 16:9, "pick a card" | `references/overlay-popups-format.md` |
 | Avatar batch (viral + split + glow captions) | `batch.mjs` | 4 scripts × 4 avatars | `references/avatar-batch-editor.md` |
 | Minimal headline | `minimal.mjs` | panels w/ drawn icons + face card | `references/minimal-headline-format.md` |
@@ -39,15 +39,14 @@ Detailed notes per topic are in `references/` (synced from Claude's memory). Rea
 | Moon ritual line-art | `ritual.mjs` | dotted glow, pill captions | `references/moon-ritual-lineart-format.md` |
 | Kinetic type + icon map | (not built) | word-sized type, step icon-map | `references/kinetic-iconmap-format.md` |
 
-## 2. Glass Clean, hook + body batch (the current standard workflow)
-**Start from `auraly-min/scripts/_TEMPLATE-standard.json`** (with `prep_template.sh`, `build.sh`, `render.sh`, `qa.sh`). The approved recipe:
-- Captions `capGhost: true`: the line is already on screen dimmed and each word lights up when spoken.
-- Small chips pinned to the side edge, sliding in, ~3 s each with calm gaps; never centred, never over the face, held props or captions.
-- Illustrated pop-ups (`scenes.mjs`) few and slow: 1–3 moments per video, drawn for what the copy says. Never all the time (rejected: too fast, too much to follow; the audience is 35–55).
-- Zooms in/out, angel numbers every ~10 s in the upper corner until the keyword, then a comment bar with the keyword fixed until the end, and the stories card at the end.
-- A different song in every video.
+## 2. Standard avatar batch (current workflow)
+**Start from `auraly-min/scripts/_TEMPLATE-standard.json`** (with `prep_template.sh`, `build.sh`, `render.sh`, `qa.sh`). What the viewer sees:
+- **Headline** at the TOP for ~4 s, or for the whole hook: heavy white letters + the key phrase on a red label (`headStyle: "bold"`, lines between `*` go on the label). Short lines, 2 + 2 at most; it never covers the face.
+- **Captions** `capGhost: true`, under the chin: the line is on screen dimmed and each word lights up when spoken.
+- Slow zooms, and ONE rounded "tap my photo" stories card (`scene` / `story`) at 40-50 % of the video. No other pop-ups unless the person asks.
+- **Music**: a different song per video. `node auraly-lineart/tools/songs.mjs <batch> <slug>:<name>:<mood> ...` gives each video the next song of the music folder and starts over at the end. Level, start and loop are automatic (`music.mjs`): the loudest part sits 24 dB under the voice. Leave `musicDb` and `musicStart` out.
 
-The steps below are the general workflow; the `*_hb`, `mk_*` files named there are examples that are not in this public copy.
+`GAP` warnings are normal in this style. The steps:
 1. **Join hook + Fala** → copy `auraly-min/prep_template.sh` to `prep_<batch>.sh`, fill `LIST`, run it: makes `src/<slug>.mp4` (30 fps, 1080×1920, 48 k) + 16 k wav + Parakeet transcript (`npx hyperframes@0.9.67 transcribe`, run FROM `auraly-min/src`).
 2. **Read every transcript** (dump with timestamps). Find glitches → edits.json per slug. ASR caption errors → config `fix` (word map) or `retext` (by time).
 3. **Config per script** (`auraly-min/scripts/mk_hb.mjs` → `hb_r<n>.json`, template `_TEMPLATE-glass-clean.json` / `laura.json`): `hook` (silent b-roll length), `headDur`, `head`, `music`, `fix`, `accent` words, `pops` each tied to a spoken phrase (`at`, `end`/`dur`, `pos` tl|tr|top|ml|bot|cta).
@@ -65,7 +64,7 @@ The steps below are the general workflow; the `*_hb`, `mk_*` files named there a
 - Glass: `rgba(18,18,22,.46)` + blur 22, white line icons, sage accent `#A8E6BE`, coral `#FF9C86` for problems. Minimal, never cluttered.
 - Captions: dimmed line that lights up per word (`capGhost`), white Inter 600 + accent words in Instrument Serif italic; size and position per avatar in the config (`capSize`, `capTop`). No boxes behind captions.
 - Instagram UI: profile pic ≈ (180, 1550) in 1080×1920; right rail x > 880, y 880–1620; bottom ~20 % is dead. "Tap my profile picture" arrows point DOWN-LEFT. → `references/instagram-reels-ui-layout.md`
-- Music: explore the whole library in `<MUSIC_DIR>/`, one different track per video, not the same few songs; ~18–19 dB under the voice; soft pop/tick SFX only. Final loudnorm I = −15.
+- Music: queue (`songs.mjs`) + automatic level (`music.mjs`), see section 2; soft pop/tick SFX only. Final loudness -16 LUFS. The older editors (batch, minimal, arc, thread, ritual, viral, clean, split, kinetic, build) still mix by the average: use `musicBed` from `music.mjs` before using one.
 - Source A/V pitfall: AI mp4s have audio timestamp jumps → cut audio from a decoded 48 k wav, `fps=30:start_time=0`, snap cuts to the 1/30 s grid, tpad last frame.
 
 ## 4. Naming & delivery

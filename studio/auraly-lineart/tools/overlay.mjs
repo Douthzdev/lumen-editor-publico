@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import { SCENES, DEFS, CSS as SCENE_CSS } from "./scenes.mjs"; // illustrated pops: { type: "scene", name, split, k, x }
+import { musicBed } from "./music.mjs";
 
 const [RAW, NAME, SLUG, SCRIPT] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const RENDER = process.argv.includes("--render");
@@ -152,6 +153,8 @@ S.pops.forEach((p, k) => {
       html += `<div id="${id}" class="pop stage st-${r.bg} k-${r.tone}"><svg viewBox="0 0 1080 780">${r.svg}</svg></div>\n`;
       tw += `tl.fromTo("#${id}",{y:-840,opacity:1},{y:0,opacity:1,duration:0.5,ease:"expo.out",immediateRender:false},${T(t)});tl.to("#body",{y:${S.splitY ?? 480},duration:0.5,ease:"expo.out"},${T(t)});tl.to("#shade",{opacity:0,duration:0.3},${T(t)});${p.chain ? `tl.set("#${id}",{opacity:0},${T(e + 0.7)});` : `tl.to("#${id}",{y:-780,duration:0.35,ease:"power2.inOut"},${T(e - 0.35)});tl.to("#body",{y:0,duration:0.35,ease:"power2.inOut"},${T(e - 0.35)});tl.to("#shade",{opacity:1,duration:0.35},${T(e - 0.35)});tl.set("#${id}",{opacity:0},${T(e)});`}\n`; // chain: the next stage panel drops over this one, the avatar stays down
       cues.push({ kind: "whoosh", t: t + 0.1 });
+    } else if (r.bare) { // draws its own shape and its own entrance / exit
+      html += `<div id="${id}" class="pop ${pos} sto2">${r.under ?? ""}<svg viewBox="0 0 ${r.vw} ${r.h}">${r.svg}</svg></div>\n`;
     } else { const sd = pos === "tr" ? 1 : -1;
       html += `<div id="${id}" class="${cls} gl big"><svg viewBox="0 0 500 ${r.h ?? 375}">${r.svg}</svg></div>\n`;
       tw += `tl.fromTo("#${id}",{opacity:0,x:${sd * 420},rotation:${sd * 9},scale:0.8},{opacity:1,x:0,rotation:0,scale:1,duration:0.65,ease:"back.out(1.5)",immediateRender:false},${T(t)});\n`;
@@ -247,7 +250,7 @@ ${WIDE ? `<svg id="${id}a" class="pop parr" viewBox="0 0 400 420" fill="none" st
     inn(`#${id}`, t); const tp = t + 0.9;
     tw += `tl.fromTo("#${id} .sring",{rotation:0},{rotation:${Math.round((e - t) * 90)},duration:${T(e - t)},ease:"none",immediateRender:false},${T(t)});tl.fromTo("#${id} .badge",{scale:0},{scale:1,duration:0.4,ease:"back.out(3)",immediateRender:false},${T(t + 0.5)});\n`;
     tw += `tl.fromTo("#${id} .hand",{x:120,y:120,opacity:0},{x:0,y:0,opacity:1,duration:0.5,ease:"expo.out",immediateRender:false},${T(tp - 0.5)});\n`;
-    // ctaClean : compact card, one tap on entry then one every 3 s, no breathing/shine
+    // ctaClean: compact card, one tap on entry then one every 3 s, no breathing/shine
     for (let r = tp; r < e - 0.6; r += S.ctaClean ? 3 : 1.5) tw += `tl.to("#${id} .hand",{scale:0.84,duration:0.12,yoyo:true,repeat:1},${T(r)});tl.fromTo("#${id} .ripple",{scale:0.7,opacity:0.9},{scale:1.7,opacity:0,duration:0.8,ease:"power2.out",immediateRender:false},${T(r + 0.1)});\n`;
     tw += `tl.set("#${id}a",{opacity:1},${T(t + 0.6)});tl.fromTo("#${id}a path",{attr:{"stroke-dashoffset":1}},{attr:{"stroke-dashoffset":0},duration:0.8,ease:"power2.inOut",immediateRender:false},${T(t + 0.6)});tl.fromTo("#${id}a .hd",{opacity:0},{opacity:1,duration:0.2,immediateRender:false},${T(t + 1.3)});tl.to("#${id}a",{x:${WIDE ? -14 : 6},y:${WIDE ? -14 : 12},duration:${S.ctaClean ? 0.8 : 0.5},yoyo:true,repeat:${Math.max(1, Math.floor((e - t - 1.6) / (S.ctaClean ? 0.8 : 0.5)))},ease:"sine.inOut"},${T(t + 1.5)});\n`;
     // inviting: the card breathes and a light sweeps across the glass every 2.4 s
@@ -279,7 +282,8 @@ ${WIDE ? `<svg id="${id}a" class="pop parr" viewBox="0 0 400 420" fill="none" st
 
 // headline: readable at frame 0 (only a tiny settle), gone at HEADT
 const TRN = S.hook || HEADT; // hook -> body moment (or headline exit when there is no b-roll hook)
-let head = S.head.map((ln) => `<div class="hl${ln.startsWith("*") ? " ser" : ""}">${esc(ln.replace(/\*/g, ""))}</div>`).join("") + `<div id="hul"></div>`;
+const HB = S.headStyle === "bold"; // heavy letters, *lines* on a red label: the default look
+let head = S.head.map((ln, i) => HB ? `<div class="hb${ln.startsWith("*") ? " key" : ""}"><span id="hb${i}">${esc(ln.replace(/\*/g, ""))}</span></div>` : `<div class="hl${ln.startsWith("*") ? " ser" : ""}">${esc(ln.replace(/\*/g, ""))}</div>`).join("") + (HB ? "" : `<div id="hul"></div>`);
 let headTop = S.headTop ?? (WIDE ? 26 : 175);
 if (PK) { // numbers ride the tracked card centres (0.1 s samples) and burst away just before each card moves
   const a = PK[0], fz = Math.round(Math.min(a.L[2], a.R[2]) * 0.66), G = S.pick.glow ?? "255,79,176";
@@ -297,13 +301,13 @@ if (PK) { // numbers ride the tracked card centres (0.1 s samples) and burst awa
   cues.push({ kind: "tick", t: pickEnd.R - 0.15 });
 } else {
   tw += `tl.fromTo("#head",{scale:${S.attn ? 1.1 : 1.04}},{scale:1,duration:${S.attn ? 0.7 : 0.6},ease:"${S.attn ? "back.out(1.6)" : "expo.out"}"},0);${S.attn ? "" : `tl.fromTo("#head .ser",{opacity:0.0,y:10},{opacity:1,y:0,duration:0.3,ease:"expo.out"},0);`}\n`;
-  tw += `tl.fromTo("#hul",{scaleX:0},{scaleX:1,duration:0.7,ease:"expo.inOut"},0.25);tl.to("#head,#hshade",{opacity:0,y:-30,filter:"blur(10px)",duration:0.45,ease:"power2.in"},${T(HEADT - 0.45)});\n`;
+  tw += `${HB ? S.head.map((ln, i) => ln.startsWith("*") ? `tl.fromTo("#hb${i}",{scale:1},{scale:1.07,duration:0.16,yoyo:true,repeat:1,ease:"sine.inOut",immediateRender:false},${T(0.75 + i * 0.08)});` : "").join("") : `tl.fromTo("#hul",{scaleX:0},{scaleX:1,duration:0.7,ease:"expo.inOut"},0.25);`}tl.to("#head,#hshade",{opacity:0,y:-30,filter:"blur(10px)",duration:0.45,ease:"power2.in"},${T(HEADT - 0.45)});\n`;
 }
 
 // ---------- attention package for the first seconds (S.attn): sub hit + headline glow at 0, slow push-in, riser into the hook->body cut, flash + punch-out + impact on it ----------
 if (S.attn) {
   cues.push({ kind: "hit", t: 0.06 }, { kind: "sting", t: 0.3 }, { kind: "riser", t: TRN }, { kind: "whoosh", t: TRN });
-  tw += `tl.fromTo("#head .ser",{textShadow:"0 0 60px rgba(var(--acr),1),0 0 24px rgba(var(--acr),.9)"},{textShadow:"0 0 26px rgba(var(--acr),.55),0 4px 30px rgba(0,0,0,.45)",duration:1.2,ease:"power2.out",immediateRender:false},0.06);\n`;
+  if (!HB) tw += `tl.fromTo("#head .ser",{textShadow:"0 0 60px rgba(var(--acr),1),0 0 24px rgba(var(--acr),.9)"},{textShadow:"0 0 26px rgba(var(--acr),.55),0 4px 30px rgba(0,0,0,.45)",duration:1.2,ease:"power2.out",immediateRender:false},0.06);\n`;
   tw += `tl.fromTo("#body",{scale:1},{scale:1.06,duration:${T(TRN)},ease:"none",immediateRender:false},0);\n`;
   if (S.hook) { html += `<div id="flash"></div>\n`; tw += `tl.set("#shade",{opacity:0},0);tl.to("#shade",{opacity:1,duration:0.4},${T(TRN)});\n`;
     tw += `tl.fromTo("#flash",{opacity:0},{opacity:0.85,duration:0.12,ease:"power2.out",immediateRender:false},${T(TRN - 0.1)});tl.to("#flash",{opacity:0,duration:0.45,ease:"power2.out"},${T(TRN + 0.02)});\n`;
@@ -358,9 +362,9 @@ tl.set({}, {}, ${TOTAL}); window.__timelines["caps"] = tl;</script></template>`)
 ff(["-hide_banner", "-y", "-i", BODY, "-vn", "-ac", "1", "-ar", "48000", P + "/assets/voice.wav"]);
 const getI = (txt) => { const m = txt.match(/"input_i"\s*:\s*"(-?[\d.]+)"/); return m ? +m[1] : null; };
 const voI = getI(ff(["-hide_banner", "-i", P + "/assets/voice.wav", "-af", "loudnorm=print_format=json", "-f", "null", "-"]));
-const muI = getI(ff(["-hide_banner", "-ss", String(S.musicStart ?? 0), "-t", String(TOTAL + 1 - (S.musicAt ?? 0)), "-i", MUSIC, "-af", "loudnorm=print_format=json", "-f", "null", "-"]));
-const loops = Math.max(0, Math.ceil((TOTAL + 1 + (S.musicStart ?? 0)) / ffp(MUSIC)) - 1), MA = S.musicAt ?? 0; // musicAt: the hook has its own soundtrack, our music enters at the cut to the avatar
-ff(["-hide_banner", "-y", "-stream_loop", String(loops), "-ss", String(S.musicStart ?? 0), "-i", MUSIC, "-t", String(TOTAL + 0.5 - MA), "-af", `volume=${(voI - (S.musicDb ?? 18) - muI).toFixed(2)}dB,${S.attn && !MA ? `volume='if(between(t,${T(TRN - 0.45)},${T(TRN)}),1-0.65*(t-${T(TRN - 0.45)})/0.45,1)':eval=frame,` : ""}afade=t=in:d=0.6,afade=t=out:st=${(TOTAL - MA - 1.8).toFixed(2)}:d=1.8${MA ? `,adelay=${Math.round(MA * 1000)}:all=1` : ""}`, "-ar", "48000", "-ac", "2", P + "/assets/music.wav"]);
+const MA = S.musicAt ?? 0; // musicAt: the hook has its own soundtrack, our music enters at the cut to the avatar
+const bed = musicBed({ file: MUSIC, out: P + "/assets/music.wav", dur: TOTAL + 0.5 - MA, voice: voI, start: S.musicStart, under: S.musicDb, post: `${S.attn && !MA ? `volume='if(between(t,${T(TRN - 0.45)},${T(TRN)}),1-0.65*(t-${T(TRN - 0.45)})/0.45,1)':eval=frame,` : ""}afade=t=in:d=0.6,afade=t=out:st=${(TOTAL - MA - 1.8).toFixed(2)}:d=1.8${MA ? `,adelay=${Math.round(MA * 1000)}:all=1` : ""}` });
+console.log(`music from ${bed.from}s, loops ${bed.loops}`);
 const KIT = { pop: [0.0, -19.1, -19, 1.2], tick: [0.002, -17.4, -21, 1.2], hit: [0.515, -14.2, -9, 0.9], whoosh: [0.263, -17.1, -12, 1.2], riser: [2.391, -11.9, -17, 2.45], sting: [0.302, -12.2, -22, 1.9] }; // [peak s, loudness, dB vs voice, length]
 const audio = cues.sort((a, b) => a.t - b.t).map((c, i) => { const [pk, mm, rel, len] = KIT[c.kind], ms = Math.max(0, pk - c.t); fs.copyFileSync(LK + c.kind + ".wav", P + `/assets/k_${c.kind}.wav`); return `<audio id="fx${i}" class="clip" src="assets/k_${c.kind}.wav" data-start="${T(Math.max(0, c.t - pk))}"${ms ? ` data-media-start="${T(ms)}"` : ""} data-duration="${T(len - ms)}" data-track-index="${7 + (i % 3)}" data-volume="${Math.min(1, Math.pow(10, (voI + rel - mm) / 20)).toFixed(3)}"></audio>`; });
 
@@ -383,6 +387,8 @@ ${S.grid ? `#grid{position:absolute;left:${S.grid.left ?? 168}px;top:${S.grid.to
 ${PK ? "#hshade{display:none;}" : ""}
 .hl{font:800 92px Inter;letter-spacing:-.035em;line-height:1.02;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.45);}
 .hl.ser{font:italic 400 112px 'Instrument Serif';letter-spacing:-.005em;color:#fff;margin-top:2px;}
+.hb{font:900 104px Montserrat;letter-spacing:-.035em;line-height:1.08;color:#fff;text-shadow:0 5px 0 rgba(0,0,0,.35),0 6px 30px rgba(0,0,0,.6);}
+.hb span{display:inline-block;} .hb.key span{background:#E3122B;border-radius:.21em;padding:.02em .29em .08em;margin-top:.08em;text-shadow:none;box-shadow:0 10px 34px rgba(0,0,0,.4);}
 #hul{width:170px;height:4px;margin:20px auto 0;border-radius:2px;background:var(--ac);box-shadow:0 0 18px rgba(var(--acr),.8);}
 .pop{position:absolute;opacity:0;}
 .gl{background:rgba(18,18,22,.46);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border:1.5px solid rgba(255,255,255,.28);box-shadow:0 18px 50px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.18);color:#fff;font-family:Inter;}
@@ -462,7 +468,7 @@ if (RENDER) {
   if (r.status !== 0) throw new Error("render failed: " + (r.stderr || r.stdout).slice(-800));
   fs.mkdirSync(OUTDIR, { recursive: true });
   let name = NAME, k = 2; while (fs.existsSync(`${OUTDIR}/${name}.mp4`)) name = `${NAME} ${k++}`;
-  ff(["-hide_banner", "-y", "-i", o, "-c:v", "copy", "-af", "loudnorm=I=-15:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", `${OUTDIR}/${name}.mp4`]);
+  ff(["-hide_banner", "-y", "-i", o, "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", `${OUTDIR}/${name}.mp4`]);
   fs.rmSync(o, { force: true }); fs.rmSync(BODY, { force: true }); fs.rmSync(P + "/.hyperframes", { recursive: true, force: true });
   console.log("delivered " + `${OUTDIR}/${name}.mp4`);
 }

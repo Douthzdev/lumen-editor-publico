@@ -1,4 +1,6 @@
-# Midnight Studio — Claude skill (public copy)
+# Edição de vídeos com o Claude (público)
+
+Você coloca vídeos brutos numa pasta, pede "edita os vídeos que coloquei na pasta" e recebe Reels verticais prontos: cortes, headline, legenda, música e conferência.
 
 A Claude Code skill describing a workflow for editing short vertical Reels
 (AI-avatar talking heads and faceless line-art explainers) with
@@ -9,7 +11,7 @@ glass pop-ups, music mix, naming and delivery.
 
 Abra o Claude Code e cole:
 
-> Instala essa skill e me ensina a usar: https://github.com/Douthzdev/midnight-studio-skill
+> Instala essa skill e me ensina a usar: https://github.com/Douthzdev/edicao-de-videos-publico
 
 O Claude mostra o que precisa, cria as pastas, instala as ferramentas e explica como começar.
 
@@ -37,6 +39,7 @@ By hand (Windows): `node setup.mjs "D:/MidnightStudio" --install`, then read
 |---|---|
 | `studio/auraly-lineart/tools/overlay.mjs` | **Glass Clean**, the main format: footage untouched, dark-glass pop-ups, captions (dimmed, lighting up per word), headline, music |
 | `studio/auraly-lineart/tools/scenes.mjs` | illustrated pop-ups used by `overlay.mjs` (`type: "scene"`) |
+| `studio/auraly-lineart/tools/music.mjs`, `songs.mjs` | music: level under the voice, start and loop; queue that gives each video the next song |
 | `studio/auraly-lineart/tools/vad.py` | hard cuts: removes pauses, breaths and gasps |
 | `studio/auraly-lineart/tools/verify/` | checks: repeated lines (`reps.py`), voice diff |
 | `studio/auraly-lineart/tools/*.mjs` | the other formats in the skill's table (arc, minimal, viral, clean, split, thread, ritual, line-art `build.mjs`) |
@@ -55,7 +58,7 @@ installed by the setup: `openai-whisper` (for `wsp*.py`) and `kokoro-onnx` (voic
 Not included: music. The sound effects in `studio/auraly-lineart/sfx/kit` come from the
 [earshot](https://github.com/Leonxlnx/earshot) sound bank (MIT, license in the folder).
 
-## Quick start (Glass Clean)
+## Quick start
 
 1. Copy `prep_template.sh` to `prep_<batch>.sh`, fill `LIST` (`slug|hook file|body file`), run it.
 2. Read each transcript; put AI glitches in `src/t_<slug>/edits.json`, write `scripts/<slug>.json` from `_TEMPLATE-standard.json`.
