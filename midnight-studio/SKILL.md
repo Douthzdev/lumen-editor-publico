@@ -41,7 +41,7 @@ Detailed notes per topic are in `references/` (synced from Claude's memory). Rea
 
 ## 2. Standard avatar batch (current workflow)
 **Start from `auraly-min/scripts/_TEMPLATE-standard.json`** (with `prep_template.sh`, `build.sh`, `render.sh`, `qa.sh`). What the viewer sees:
-- **Headline** at the TOP for ~4 s, or for the whole hook: heavy white letters + the key phrase on a red label (`headStyle: "bold"`, lines between `*` go on the label). Short lines, 2 + 2 at most; it never covers the face.
+- **Headline** at the TOP for ~4 s, or for the whole hook: heavy white letters + the key phrase on a red label (`headStyle: "bold"`, lines between `*` go on the label). 2 lines as the rule (one white + one red), 3 at most, up to 72 px (long lines: set `.hb{font-size}` in `css`, about 1700 / letters of the longest line); it never covers the face.
 - **Captions** `capGhost: true`, under the chin: the line is on screen dimmed and each word lights up when spoken.
 - Slow zooms, and ONE rounded "tap my photo" stories card (`scene` / `story`) at 40-50 % of the video. No other pop-ups unless the person asks.
 - **Music**: a different song per video. `node auraly-lineart/tools/songs.mjs <batch> <slug>:<name>:<mood> ...` gives each video the next song of the music folder and starts over at the end. Level, start and loop are automatic (`music.mjs`): the loudest part sits 24 dB under the voice. Leave `musicDb` and `musicStart` out.

@@ -3,7 +3,7 @@
  "attn": true,
  "tones": true,
  "headTone": "red",
- "headTop": 130,
+ "headTop": 200,
  "headShade": 0.5,
  "slideIn": true,
  "capGhost": true,
@@ -14,8 +14,7 @@
  ],
  "headDur": 4,
  "head": [
-  "Your first",
-  "line…",
+  "Your first line…",
   "*your key phrase*"
  ],
  "pfpCrop": "520:520:280:480",

@@ -387,7 +387,7 @@ ${S.grid ? `#grid{position:absolute;left:${S.grid.left ?? 168}px;top:${S.grid.to
 ${PK ? "#hshade{display:none;}" : ""}
 .hl{font:800 92px Inter;letter-spacing:-.035em;line-height:1.02;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.45);}
 .hl.ser{font:italic 400 112px 'Instrument Serif';letter-spacing:-.005em;color:#fff;margin-top:2px;}
-.hb{font:900 104px Montserrat;letter-spacing:-.035em;line-height:1.08;color:#fff;text-shadow:0 5px 0 rgba(0,0,0,.35),0 6px 30px rgba(0,0,0,.6);}
+.hb{font:900 72px Montserrat;letter-spacing:-.035em;line-height:1.08;color:#fff;text-shadow:0 5px 0 rgba(0,0,0,.35),0 6px 30px rgba(0,0,0,.6);}
 .hb span{display:inline-block;} .hb.key span{background:#E3122B;border-radius:.21em;padding:.02em .29em .08em;margin-top:.08em;text-shadow:none;box-shadow:0 10px 34px rgba(0,0,0,.4);}
 #hul{width:170px;height:4px;margin:20px auto 0;border-radius:2px;background:var(--ac);box-shadow:0 0 18px rgba(var(--acr),.8);}
 .pop{position:absolute;opacity:0;}

@@ -27,7 +27,7 @@ The originals are never changed, moved or deleted.
 
 ## O que é feito em cada vídeo
 1. Junta o hook, corta pausas, respirações e repetições.
-2. Headline forte no topo nos primeiros segundos: letra grossa e a frase-chave em destaque vermelho.
+2. Headline forte no topo nos primeiros segundos: letra grossa, em 2 linhas, com a frase-chave em destaque vermelho.
 3. Legenda apagada que acende palavra por palavra.
 4. Zoom suave e um único cartão no meio do vídeo chamando para os stories.
 5. Uma música diferente em cada vídeo, em fila, sempre baixa, embaixo da voz.

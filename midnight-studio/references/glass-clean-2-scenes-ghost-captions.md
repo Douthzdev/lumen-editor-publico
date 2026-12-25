@@ -9,7 +9,7 @@ metadata:
 
 ## Current standard
 - Config: `auraly-min/scripts/_TEMPLATE-standard.json`. Engine: `overlay.mjs`, `scenes.mjs` (card `story`), `music.mjs`, `songs.mjs`.
-- Headline `headStyle: "bold"`: heavy white letters, key phrase on a red label, at the top for ~4 s (hook videos: the whole hook). Short lines, about 104 px; never over the face.
+- Headline `headStyle: "bold"`: heavy white letters, key phrase on a red label, at the top for ~4 s (hook videos: the whole hook). 2 lines as the rule, 3 at most, up to 72 px; never over the face.
 - Captions `capGhost: true` under the chin. Slow zooms. ONE rounded stories card at 40-50 % of the video, clear of face, hands and caption line 2.
 - Music: next song of the queue, loudest part 24 dB under the voice, final loudness -16 LUFS.
 - No other pop-ups unless the person asks for them.
