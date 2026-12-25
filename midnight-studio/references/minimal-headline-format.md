@@ -12,7 +12,7 @@ metadata:
 
 Look: black top band (430px) with fixed headline (Inter 900 caps + Instrument Serif italic gold #F1D29E line, gold rule), face pushed down with feathered top edge; on 5–7 beats the band grows into a panel (one idea: small spaced label + big word/number, serif accent, drawing gold arc) while the face shrinks into a rounded card (y 800, scale .76) — at full-screen face push the captions landed on the eyes; one-line captions ≤3 words, word blur-in, accent words serif gold; slow sine camera drift; sound = voice + quiet bed + soft whoosh only on panel moves. Countdown beats use "count" (number swaps per spoken word).
 
-Input videos arrived pre-cut ("cut by @gstalves"), still ran vad.py (~4–5 s breaths removed) + edits.json glitch drops ([[ai-avatar-glitch-cleanup]]). Output avatar-name rule ([[midnight-folder-and-md-naming]]). Avatar IDs by face: brunette long hair = Marva, buzzcut+glasses = Selena.  Related: [[clean-kinetic-format]] (its hybrid was rejected as cluttered — this one keeps one event at a time).
+Input videos arrived pre-cut, still ran vad.py (~4–5 s breaths removed) + edits.json glitch drops ([[ai-avatar-glitch-cleanup]]). Output avatar-name rule ([[midnight-folder-and-md-naming]]). Avatar IDs by face: brunette long hair = Ana, buzzcut+glasses = Bia.  Related: [[clean-kinetic-format]] (its hybrid was rejected as cluttered — this one keeps one event at a time).
 
 FEEDBACK 2026-11-22 (v1 batch): user loved the edit, captions, cuts and breath removal, but:
 - **Headline must show only in the first ~5 s** (obvious hook rule, never keep it fixed) — now HEADT=5, then the face rises to full screen.

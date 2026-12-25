@@ -1,6 +1,6 @@
 // One command for the split-panel talking-head edits.
 //   node tools/edit.mjs                -> every avatar with a video in "<WORK_DIR>/Claude Ediçoes/hooks" AND ".../bodys" (same name) without a final yet
-//   node tools/edit.mjs grant marva    -> just these (rebuilt even if a final exists)
+//   node tools/edit.mjs leo ana    -> just these (rebuilt even if a final exists)
 // Steps per avatar: transcribe body (cached) -> silence cut + build (split.mjs) -> check -> render -> loudnorm final -> phone preview.
 import fs from "node:fs";
 import path from "node:path";

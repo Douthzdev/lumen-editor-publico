@@ -8,7 +8,7 @@ metadata:
   modified: 2026-11-20T02:26:37.533Z
 ---
 
-User asked (2026-11-19) for a "viral, hyped Claude/HyperFrames" style test: motion design with colorful glowing numbers, pop-ups, split screen, "more realistic/worked" than line art. Built `node <STUDIO>/auraly-lineart/tools/viral.mjs <hook> <body>` (first test: selena hook + marva body → <STUDIO>/auraly-viral-selena-marva-final.mp4, preview in auraly-viral/).
+User asked (2026-11-19) for a "viral, hyped Claude/HyperFrames" style test: motion design with colorful glowing numbers, pop-ups, split screen, "more realistic/worked" than line art. Built `node <STUDIO>/auraly-lineart/tools/viral.mjs <hook> <body>` (first test: bia hook + ana body → <STUDIO>/auraly-viral-bia-ana-final.mp4, preview in auraly-viral/).
 
 - Same silence-cut + jump-cut punch-in base as [[split-panel-talking-head-format]] (user wants no silences/dead air in every edit).
 - Hook trimmed to the faceless close-ups (up to the cut into the table shot) — avoids showing a different avatar's face under another avatar's voice.

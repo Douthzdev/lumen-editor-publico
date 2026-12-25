@@ -1,5 +1,5 @@
 // Viral motion-design edit: silence-cut talking head + glass pop-up cards, glowing gradient numbers, split screen.
-// usage: node tools/viral.mjs <hookName> <bodyName>     e.g.  node tools/viral.mjs selena marva
+// usage: node tools/viral.mjs <hookName> <bodyName>     e.g.  node tools/viral.mjs bia ana
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";

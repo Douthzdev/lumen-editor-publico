@@ -1,19 +1,19 @@
 ---
 name: overlay-popups-format
-description: "Edit OPTION \"Glass Clean\" (user-approved 2026-11-24): footage untouched + dark-glass animated pop-ups, tools/overlay.mjs; template = auraly-min/scripts/laura.json"
+description: "Edit OPTION \"Glass Clean\" (user-approved 2026-11-24): footage untouched + dark-glass animated pop-ups, tools/overlay.mjs; template = auraly-min/scripts/_TEMPLATE-glass-clean.json"
 metadata:
   type: project
 ---
 
-**Style name: "Glass Clean"** (Vidro Clean). This is one of the saved edit OPTIONS: offer it by name for talking-head or multi-shot UGC when the footage should stay untouched. To reuse it, copy `auraly-min/scripts/laura.json` as the template, rewrite `head`, `accent` and `pops` from the new copy (each pop tied to a spoken phrase), then run overlay.mjs.
+**Style name: "Glass Clean"** (Vidro Clean). This is one of the saved edit OPTIONS: offer it by name for talking-head or multi-shot UGC when the footage should stay untouched. To reuse it, copy `auraly-min/scripts/_TEMPLATE-glass-clean.json` as the template, rewrite `head`, `accent` and `pops` from the new copy (each pop tied to a spoken phrase), then run overlay.mjs.
 
-On 2026-11-23 the user asked for a Laura Risely edit (multi-shot AI UGC, digestion/bloating quiz ad). The brief:
+On 2026-11-23 the user asked for a multi-shot edit (multi-shot AI UGC, digestion/bloating quiz ad). The brief:
 - Don't move the screen.
 - Put animated things on top, "minimalista clean" but attention-grabbing.
 - Music that fits.
 - Captions in the white style from the caption lab.
 
-It was built as `auraly-lineart/tools/overlay.mjs <video> <Name> <slug> <script.json> [--render]`. The config is `auraly-min/scripts/laura.json` and the output was `VIDEOS EDITADOS/Laura.mp4`.
+It was built as `auraly-lineart/tools/overlay.mjs <video> <Name> <slug> <script.json> [--render]`. The config is `auraly-min/scripts/_TEMPLATE-glass-clean.json` and the output was `VIDEOS EDITADOS/Personagem.mp4`.
 
 **Look:**
 - Dark smoky glass cards (blur 22) with white line icons and one sage accent (#A8E6BE), plus coral (#FF9C86) for "problem".
@@ -42,7 +42,7 @@ It was built as `auraly-lineart/tools/overlay.mjs <video> <Name> <slug> <script.
 - Verify with `silencedetect` on `assets/voice.wav` (it should find nothing over 0.25 s), plus [[ai-avatar-glitch-cleanup]] vwav/vdiff.
 - The glitch in this video: the AI read the stage direction "Pause briefly, then continue." aloud, so it was dropped in edits.json.
 
-**Hook+body batches (2026-11-24, Midnight R01–R04 × Marva/Mateo/Selena/Sienna):**
+**Hook+body batches (2026-11-24, Midnight R01–R04 × Ana/Davi/Bia/Dora):**
 - `auraly-min/prep_hb.sh` joins the hook and the Fala into `src/r<n>_<key>.mp4`.
 - `scripts/mk_hb.mjs` generates `hb_r1..4.json`. Set `"hook"` to the silent b-roll length; the cuts start after it.
 - `build_hb.sh [--render] [filter]` builds all of them.
@@ -115,7 +115,7 @@ It was built as `auraly-lineart/tools/overlay.mjs <video> <Name> <slug> <script.
 - 2026-12-09 (magnetic seals batch): the card hook now has GOLD card backs (cardtrack.py only reads purple). Positions were measured by hand → `scripts/cards_<avatar>.json` as `[{t:0,L,R},{t:move,L:null,R:null}]`. `prep_e1.sh` holds the first frame 1.5 s (tpad + adelay) so "Pick one." and the LED 1/2 can be read before the cards move. Hide the spoken "Pick a card" caption (retext ""), or it sits on card 2.
 
 - **Pop position (user, 2026-12-10):** pops sat too close to the top edge, where Instagram covers them on the phone. Use **lower and centred** from now on: config `popTop: 300, popSide: 110, popCenter: true` in overlay.mjs (defaults unchanged for old configs). Tested on the 2026-12-10 batch 2 (13 videos). The user's verdict is pending.
-- **Headline test (2026-12-10):** "It works so fast, / *it's scary…*", a popular line in the niche that we had never used. It went on the four EN zodiac "33 minutes three seals" videos and, in Spanish ("Funciona tan rápido / *que da miedo…*"), on Ainara's lemon hook. Result pending.
+- **Headline test (2026-12-10):** "It works so fast, / *it's scary…*", a popular line in the niche that we had never used. It went on the four EN zodiac "33 minutes three seals" videos and, in Spanish ("Funciona tan rápido / *que da miedo…*"), on Carla's lemon hook. Result pending.
 - **Clean CTA (user, 2026-12-11):** the stories pop felt "arrastado" (dragged). With config `ctaClean: true` (opt-in in overlay.mjs) it becomes a compact pill: it is as wide as its text and centred (fit-content), with a 128 px profile pic, a 46/30 px title/sub and no shine sweep or breathing scale. The hand taps every 3 s instead of 1.5 s, and the arrow bob is slower (0.8 s). Use it with `pos:"top", noArrow:true` when the avatar holds a prop low (a candle bowl). All 2026-12-11 batches used it (`mk_e3.mjs`, `mk_e4.mjs`). The user's verdict is pending.
 - **The headline "It works so fast, it's scary…" is now the default test headline** (2026-12-11, user asked for it on all 10 videos of the batch; ES "Funciona tan rápido / *que da miedo…*").
 - **Wrong 10 s clips (2026-12-11):** generator clips named `media-generation-<avatar>-<label>-take-0-<uuid>` came with the batch. They are Google Flow downloads, and the label comes from the prompt. "closed" clips were the END (CTA) of another script, not hooks. Transcribe every short clip before joining it as a hook. If its words do not open the body's script, ask the user before joining. In that batch they were joined anyway and had to be rolled back.

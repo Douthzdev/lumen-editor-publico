@@ -49,7 +49,7 @@ Detailed notes per topic are in `references/` (synced from Claude's memory). Rea
 `GAP` warnings are normal in this style. The steps:
 1. **Join hook + Fala** → copy `auraly-min/prep_template.sh` to `prep_<batch>.sh`, fill `LIST`, run it: makes `src/<slug>.mp4` (30 fps, 1080×1920, 48 k) + 16 k wav + Parakeet transcript (`npx hyperframes@0.9.67 transcribe`, run FROM `auraly-min/src`).
 2. **Read every transcript** (dump with timestamps). Find glitches → edits.json per slug. ASR caption errors → config `fix` (word map) or `retext` (by time).
-3. **Config per script** (`auraly-min/scripts/mk_hb.mjs` → `hb_r<n>.json`, template `_TEMPLATE-glass-clean.json` / `laura.json`): `hook` (silent b-roll length), `headDur`, `head`, `music`, `fix`, `accent` words, `pops` each tied to a spoken phrase (`at`, `end`/`dur`, `pos` tl|tr|top|ml|bot|cta).
+3. **Config per script** (`auraly-min/scripts/mk_hb.mjs` → `hb_r<n>.json`, template `_TEMPLATE-glass-clean.json`): `hook` (silent b-roll length), `headDur`, `head`, `music`, `fix`, `accent` words, `pops` each tied to a spoken phrase (`at`, `end`/`dur`, `pos` tl|tr|top|ml|bot|cta).
    Pop types: chip, card, question, day, list (`strike`, `check`), stats (count-up, ring), pattern, circle, cta, **letters** (initials grid), **comment** (types the word spoken after `at`), **stories** (profile pic + IG ring + arrow to the real profile pic, holds to the end).
    **Colour tones** (`"tones": true`, per-pop `tone`: gold = abundance/blessings, green = money/good news, red = warnings/dates/scarcity, pink = love, none) tint the glass + accent caption words by meaning.
    **Hook attention package** (`"attn": true`): sub hit + chime + glowing headline at 0, slow push-in, riser into the hook→body cut, flash + punch-out + impact on it, music ducked before it. With a b-roll hook that has speech/action, set `hook` = the scene-change time (kept whole). **16:9 sources**: `"wide": true` (1920×1080 render, overlays ×1.25). Example batch: `scripts/mk_n.mjs`, `prep_n.sh`, `build_n.sh`.
@@ -69,7 +69,7 @@ Detailed notes per topic are in `references/` (synced from Claude's memory). Rea
 
 ## 4. Naming & delivery
 - Avatar edits → `<WORK_DIR>\VIDEOS EDITADOS\<Avatar>.mp4`, `<Avatar> 2.mp4`… (number = script order R01, R02…). Unknown avatar → `？.mp4`.
-- **If the copy names an exact date**, add it to the name: `Marva 2 (data 23-11).mp4`; several days → `(data 17 a 19-12)`. No suffix for vague windows ("tonight", "this week").
+- **If the copy names an exact date**, add it to the name: `Ana 2 (data 23-11).mp4`; several days → `(data 17 a 19-12)`. No suffix for vague windows ("tonight", "this week").
 - Faceless line-art only → `<WORK_DIR>\Midnight Videos\MD <n>.mp4` via `tools/deliver.mjs` (ledger `md-ledger.json`).
 - After delivery delete heavy intermediates, keep the light project. → `references/video-cleanup-after-render.md`, `references/midnight-folder-and-md-naming.md`
 

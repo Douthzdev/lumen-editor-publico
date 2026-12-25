@@ -8,8 +8,8 @@ import { spawnSync } from "node:child_process";
 
 const ARGS = process.argv.slice(2).filter((a) => !a.startsWith("--")), HYB = process.argv.includes("--hybrid");
 const SRC = "<STUDIO>/auraly-split/src";
-const RAW = ARGS[0] || "<WORK_DIR>/marva_bay_leaf_FINAL.mp4", SLUG = (ARGS[1] || "marva-bayleaf") + (HYB ? "-hybrid" : "");
-const TR = (ARGS[2] || SRC + "/t_marva_bay_leaf_final_body") + "/transcript.json";
+const RAW = ARGS[0] || "<WORK_DIR>/ana_bay_leaf_FINAL.mp4", SLUG = (ARGS[1] || "ana-bayleaf") + (HYB ? "-hybrid" : "");
+const TR = (ARGS[2] || SRC + "/t_ana_bay_leaf_final_body") + "/transcript.json";
 if (!fs.existsSync(RAW)) throw new Error("video not found: " + RAW);
 const P = "<STUDIO>/auraly-clean/" + SLUG;
 const MUSIC = "<MUSIC_DIR>/MORNING LIGHTT.MP3";

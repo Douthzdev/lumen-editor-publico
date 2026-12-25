@@ -1,5 +1,5 @@
 // Split-panel talking-head edit: hook b-roll, then the face cam pushed down under an animated line-art panel.
-// usage: node tools/split.mjs isaiah|grant|selena|marva
+// usage: node tools/split.mjs ivo|leo|bia|ana
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -8,8 +8,8 @@ import { locate } from "./media.mjs";
 
 const MUS = "<MUSIC_DIR>/";
 const AV = {
-  isaiah: { music: "Stargazing.mp3" }, grant: { music: "Aglow.mp3" },
-  selena: { music: "Snowfall.mp3" }, marva: { music: "a distant memory.m4a" },
+  ivo: { music: "Stargazing.mp3" }, leo: { music: "Aglow.mp3" },
+  bia: { music: "Snowfall.mp3" }, ana: { music: "a distant memory.m4a" },
 };
 const ROT = ["Stargazing.mp3", "Aglow.mp3", "Snowfall.mp3", "a distant memory.m4a", "Grounded.mp3", "MORNING LIGHTT.MP3"];
 const key = process.argv[2], A = AV[key] || { music: ROT[[...key].reduce((h, c) => h + c.charCodeAt(0), 0) % ROT.length] };
